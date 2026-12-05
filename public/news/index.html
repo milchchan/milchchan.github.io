@@ -1317,7 +1317,7 @@
 
                 new Promise(async (resolve, reject) => {
                   try {
-                    const response = await fetch(encodeURI(`https://milchchan.com/api/fetch?sort=${sort}&order=${order}`));
+                    const response = await fetch(encodeURI(`https://milchchan.com/api/feed?sort=${sort}&order=${order}`));
 
                     if (response.ok) {
                       const json = await response.json();
@@ -1730,7 +1730,7 @@
               element.dataset["generated"] = false;
 
               try {
-                const response = await fetch(encodeURI(`https://milchchan.com/api/fetch?sort=${sort}&order=${order}`));
+                const response = await fetch(encodeURI(`https://milchchan.com/api/feed?sort=${sort}&order=${order}`));
 
                 if (response.ok) {
                   const json = await response.json();

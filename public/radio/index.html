@@ -1152,7 +1152,7 @@ const ORDER = getStringQueryParam("order", "desc");
 const NSFW = getBooleanQueryParam("nsfw", false);
 const AUDIO_POST_SELECTION_PROBABILITY = getNumberQueryParam("probability", 0.5, { min: 0, max: 1 });
 
-const AUDIO_FETCH_API_URL = "https://milchchan.com/api/fetch";
+const AUDIO_FEED_API_URL = "https://milchchan.com/api/feed";
 const AUDIO_POST_API_URL = "https://milchchan.com/api/post";
 const AUDIO_POSTS_API_URL = "https://milchchan.com/api/posts";
 const STATIC_BASE_URL = "https://static.milchchan.com";
@@ -1182,10 +1182,10 @@ const PLAYBACK_AUDIO_WARMUP_SECONDS = 0.15;
 const PLAYBACK_LEAD_IN_SILENCE_SECONDS = PLAYBACK_AUDIO_WARMUP_SECONDS;
 const SILENT_AUDIO_DATA_URL = "data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
-let sharedApiFetchPayloadPromise = null;
+let sharedFeedPayloadPromise = null;
 
-function resetSharedApiFetchPayloadCache() {
-  sharedApiFetchPayloadPromise = null;
+function resetSharedFeedPayloadCache() {
+  sharedFeedPayloadPromise = null;
 }
 
 function readStoredLocalSetting(key) {
@@ -1513,9 +1513,9 @@ function extractBaseWords(payload) {
     .sort((a, b) => a.word.localeCompare(b.word, undefined, { numeric: true, sensitivity: "base" }));
 }
 
-async function fetchSharedApiFetchPayload() {
-  sharedApiFetchPayloadPromise ??= (async () => {
-    const requestUrl = new URL(AUDIO_FETCH_API_URL);
+async function fetchSharedFeedPayload() {
+  sharedFeedPayloadPromise ??= (async () => {
+    const requestUrl = new URL(AUDIO_FEED_API_URL);
     requestUrl.searchParams.set("sort", `${SORT}`);
     requestUrl.searchParams.set("order", `${ORDER}`);
     requestUrl.searchParams.set("nonce", `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -1527,7 +1527,7 @@ async function fetchSharedApiFetchPayload() {
     return await response.json();
   })();
 
-  return await sharedApiFetchPayloadPromise;
+  return await sharedFeedPayloadPromise;
 }
 
 async function fetchRandomAudioPost() {
@@ -3269,7 +3269,7 @@ function hydrateBackgroundTextPoolsFromPayload(payload) {
 
 async function hydrateBackgroundTextPools() {
   try {
-    const payload = await fetchSharedApiFetchPayload();
+    const payload = await fetchSharedFeedPayload();
     hydrateBackgroundTextPoolsFromPayload(payload);
   } catch (error) {
     console.error(error);
@@ -4258,8 +4258,8 @@ window.addEventListener("load", async () => {
     updateTextRandomizerButton();
 
     try {
-      resetSharedApiFetchPayloadCache();
-      const payload = await fetchSharedApiFetchPayload();
+      resetSharedFeedPayloadCache();
+      const payload = await fetchSharedFeedPayload();
       hydrateBackgroundTextPoolsFromPayload(payload);
       newsItems = extractNewsItems(payload);
       newsBaseWords = extractBaseWords(payload);

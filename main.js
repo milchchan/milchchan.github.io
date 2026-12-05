@@ -1309,7 +1309,7 @@ window.addEventListener("load", async event => {
         });
         
         try {
-          const response = await fetch(encodeURI("https://milchchan.com/api/fetch"), {
+          const response = await fetch(encodeURI("https://milchchan.com/api/feed"), {
             mode: "cors",
             method: "GET",
             headers: {
