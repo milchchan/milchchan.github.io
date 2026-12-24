@@ -29,8 +29,14 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             else:
                 language = req.params['language'] if 'language' in req.params else None
                 order = req.params['order'] if 'order' in req.params else 'desc'
-                offset = int(req.params['offset']) if 'offset' in req.params else None
-                limit = int(req.params['limit']) if 'limit' in req.params else None
+                offset = req.params.get('offset')
+                limit = req.params.get('limit')
+
+            offset = int(offset) if offset is not None else None
+            limit = int(limit) if limit is not None else None
+
+            if offset is not None and offset < 0 or limit is not None and limit < 0:
+                return func.HttpResponse(status_code=400, mimetype='', charset='')
 
             parsed_url = urlparse(req.url)
             cache_name = f'{parsed_url.path}?{parsed_url.query}' if len(parsed_url.query) > 0 else parsed_url.path

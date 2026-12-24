@@ -9,7 +9,7 @@ from datetime import datetime, time, timedelta, timezone
 from urllib.parse import unquote
 from urllib.request import urlopen, Request
 from shared import FETCH_URLS, FETCH_PROMPT, TRANSFORM_SYSTEM_PROMPT, TRANSFORM_USER_PROMPT
-from shared.cache import CACHE_ERROR, get_cache, set_cache, scan_cache, delete_cache
+from shared.cache import CACHE_ERROR, get_cache, set_cache, scan_cache
 
 import azure.functions as func
 
@@ -30,11 +30,20 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             else:
                 order = 'desc'
 
-            merged_cache_name = f'fetch?limit={str(limit)}&sort={sort}&order={order}'
-            result_data = get_cache(merged_cache_name, required=True)
+            generation = get_cache('generation', required=True, initial_value=uuid.uuid4().hex)
 
-            if result_data is CACHE_ERROR:
+            if generation is CACHE_ERROR:
                 return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+            merged_cache_name = None
+            result_data = None
+
+            if generation is not None:
+                merged_cache_name = f'fetch?generation={generation}&limit={limit}&sort={sort}&order={order}'
+                result_data = get_cache(merged_cache_name, required=True)
+
+                if result_data is CACHE_ERROR:
+                    return func.HttpResponse(status_code=500, mimetype='', charset='')
 
             if result_data is None:
                 cache_names = scan_cache('fetch/*', required=True)
@@ -72,7 +81,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
                 result_data = sorted(merged_data, key=lambda x: x[sort], reverse=order == 'desc')
                 result_data = json.dumps(result_data[:limit], ensure_ascii=False)
-                set_cache(merged_cache_name, result_data)
+
+                if merged_cache_name is not None:
+                    set_cache(merged_cache_name, result_data)
 
             return func.HttpResponse(result_data, status_code=200, mimetype='application/json', charset='utf-8')
     
@@ -144,12 +155,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                             cached_data['repairs'] = repairs + 1
                             cached_data['timestamp'] = int(datetime.now(timezone.utc).timestamp())
                             
-                            if not set_cache(cache_name, json.dumps(cached_data, ensure_ascii=False), expire=86400):
-                                return func.HttpResponse(status_code=500, mimetype='', charset='')
+                            json_data = json.dumps(cached_data, ensure_ascii=False)
 
-                            cache_names = scan_cache(r'fetch\?*', required=True)
-
-                            if cache_names is CACHE_ERROR or len(cache_names) > 0 and delete_cache(cache_names) < 0:
+                            if not set_cache(cache_name, json_data, expire=86400, generation='generation'):
                                 return func.HttpResponse(status_code=500, mimetype='', charset='')
 
                     return func.HttpResponse(json.dumps(cached_data['data'], ensure_ascii=False), status_code=201, mimetype='application/json', charset='utf-8')
@@ -256,12 +264,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
                                                                 break
                                         
-                                                    if not set_cache(cache_name, json.dumps({'data': items1, 'timestamp': int(datetime.now(timezone.utc).timestamp())}, ensure_ascii=False), expire=86400):
-                                                        return func.HttpResponse(status_code=500, mimetype='', charset='')
+                                                    cached_data = {'data': items1, 'timestamp': int(datetime.now(timezone.utc).timestamp())}
+                                                    json_data = json.dumps(cached_data, ensure_ascii=False)
 
-                                                    cache_names = scan_cache(r'fetch\?*', required=True)
-
-                                                    if cache_names is CACHE_ERROR or len(cache_names) > 0 and delete_cache(cache_names) < 0:
+                                                    if not set_cache(cache_name, json_data, expire=86400, generation='generation'):
                                                         return func.HttpResponse(status_code=500, mimetype='', charset='')
 
                                                     return func.HttpResponse(json.dumps(items1, ensure_ascii=False), status_code=201, mimetype='application/json', charset='utf-8')

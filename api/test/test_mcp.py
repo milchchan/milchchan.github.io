@@ -38,12 +38,9 @@ def load_mcp_module():
     azure_functions.HttpRequest = FakeHttpRequest
     azure_functions.HttpResponse = FakeHttpResponse
     azure_module.functions = azure_functions
-    sys.modules['azure'] = azure_module
-    sys.modules['azure.functions'] = azure_functions
 
     jwt_module = types.ModuleType('jwt')
     jwt_module.encode = lambda *args, **kwargs: 'token'
-    sys.modules['jwt'] = jwt_module
 
     shared_module = types.ModuleType('shared')
     shared_cache = types.ModuleType('shared.cache')
@@ -51,15 +48,22 @@ def load_mcp_module():
     shared_cache.get_cache = lambda name, *, required=False: None
     shared_cache.scan_cache = lambda pattern, *, required=False: []
     shared_module.cache = shared_cache
-    sys.modules['shared'] = shared_module
-    sys.modules['shared.cache'] = shared_cache
 
     spec = importlib.util.spec_from_file_location(
         'testable_mcp',
         pathlib.Path(__file__).resolve().parents[1] / 'mcp' / '__init__.py',
     )
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+
+    with mock.patch.dict(sys.modules, {
+        'azure': azure_module,
+        'azure.functions': azure_functions,
+        'jwt': jwt_module,
+        'shared': shared_module,
+        'shared.cache': shared_cache,
+    }):
+        spec.loader.exec_module(module)
+
     return module
 
 
@@ -68,9 +72,21 @@ class TestMcp(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        os.environ['MCP_ALLOWED_ORIGINS'] = 'https://milchchan.com'
+        environment = mock.patch.dict(os.environ, {'MCP_ALLOWED_ORIGINS': 'https://milchchan.com'})
+        environment.start()
+        cls.addClassCleanup(environment.stop)
         os.environ.pop('MCP_API_KEY', None)
         cls.mcp = load_mcp_module()
+
+    def test_loader_preserves_imported_modules(self):
+        names = ('azure', 'azure.functions', 'jwt', 'shared', 'shared.cache')
+        modules = {name: sys.modules.get(name) for name in names}
+
+        load_mcp_module()
+
+        for name in names:
+            with self.subTest(module=name):
+                self.assertIs(sys.modules.get(name), modules[name])
 
     def _meta(self, protocol_version=None):
         return {
