@@ -5,6 +5,7 @@ import certifi
 from datetime import timezone
 from urllib.parse import urlparse
 from sqlalchemy import create_engine, desc
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from shared.models import Word
 from shared.cache import get_cache, set_cache
@@ -79,6 +80,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, SQLAlchemyError):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {

@@ -5,17 +5,21 @@ import logging
 from datetime import datetime, timezone
 
 import azure.functions as func
+from azure.core.exceptions import AzureError
 from azure.cosmos.cosmos_client import CosmosClient
 
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
     try:
         order = req.params['order'] if 'order' in req.params else 'desc'
-        client = CosmosClient.from_connection_string(os.environ['AZURE_COSMOS_DB_CONNECTION_STRING'])
-        database = client.get_database_client('Milch')
-        container = database.get_container_client('Posts')
+        offset = int(req.params['offset']) if 'offset' in req.params else 0
+        limit = int(req.params['limit']) if 'limit' in req.params else 100
+
+        if offset < 0 or limit < 0:
+            return func.HttpResponse(status_code=400, mimetype='', charset='')
+
         query = 'SELECT p.id, p.type, p.digest, p.input, p.output, p.next, p.transcript, p.image, p.animations, p.name, p.language, p.nsfw, p.random, p.accesses, p.timestamp FROM Posts AS p WHERE '
-        parameters = [{'name': '@offset', 'value': int(req.params['offset']) if 'offset' in req.params else 0}, {'name': '@limit', 'value': int(req.params['limit']) if 'limit' in req.params else 100}]
+        parameters = [{'name': '@offset', 'value': offset}, {'name': '@limit', 'value': limit}]
 
         if 'query' in req.params:
             query += '(p.input LIKE @query OR p.name LIKE @query) AND '
@@ -42,6 +46,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
         
         query += f'p.timestamp <= @to_date ORDER BY p.timestamp {"DESC" if order == "desc" else "ASC"} OFFSET @offset LIMIT @limit'
         parameters.append({'name': '@to_date', 'value': datetime.fromtimestamp(int(req.params['to']) if 'to' in req.params else time.time(), timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')})
+        client = CosmosClient.from_connection_string(os.environ['AZURE_COSMOS_DB_CONNECTION_STRING'])
+        database = client.get_database_client('Milch')
+        container = database.get_container_client('Posts')
         items = list(container.query_items(query=query, parameters=parameters, enable_cross_partition_query=True))
 
         for item in items:
@@ -68,6 +75,18 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, AzureError) or isinstance(e, KeyError) and e.args == ('AZURE_COSMOS_DB_CONNECTION_STRING',):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+        if isinstance(e, (KeyError, ValueError)) and e.__traceback__.tb_next is not None:
+            frame = e.__traceback__.tb_next.tb_frame
+            
+            if (
+                frame.f_code.co_name in ('from_connection_string', 'get_database_client', 'get_container_client')
+                and frame.f_globals.get('__name__', '').startswith('azure.cosmos.')
+            ):
+                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {

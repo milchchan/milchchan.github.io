@@ -9,7 +9,7 @@ from datetime import datetime, time, timedelta, timezone
 from urllib.parse import unquote
 from urllib.request import urlopen, Request
 from shared import FETCH_URLS, FETCH_PROMPT, TRANSFORM_SYSTEM_PROMPT, TRANSFORM_USER_PROMPT
-from shared.cache import get_cache, set_cache, scan_cache, delete_cache
+from shared.cache import CACHE_ERROR, get_cache, set_cache, scan_cache, delete_cache
 
 import azure.functions as func
 
@@ -31,11 +31,27 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 order = 'desc'
 
             merged_cache_name = f'fetch?limit={str(limit)}&sort={sort}&order={order}'
-            merged_cache_data = get_cache(merged_cache_name)
+            result_data = get_cache(merged_cache_name, required=True)
 
-            if merged_cache_data is None:
-                for cache_name in scan_cache('fetch/*'):
-                    cached_data = json.loads(get_cache(cache_name))
+            if result_data is CACHE_ERROR:
+                return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+            if result_data is None:
+                cache_names = scan_cache('fetch/*', required=True)
+
+                if cache_names is CACHE_ERROR:
+                    return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+                for cache_name in cache_names:
+                    cached_raw = get_cache(cache_name, required=True)
+
+                    if cached_raw is CACHE_ERROR:
+                        return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+                    if cached_raw is None:
+                        continue
+
+                    cached_data = json.loads(cached_raw)
                     
                     if isinstance(cached_data, dict) and 'data' in cached_data and 'timestamp' in cached_data and isinstance(cached_data['data'], list):
                         for item in cached_data['data']:
@@ -58,9 +74,6 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 result_data = json.dumps(result_data[:limit], ensure_ascii=False)
                 set_cache(merged_cache_name, result_data)
 
-            else:
-                result_data = get_cache(merged_cache_name)
-
             return func.HttpResponse(result_data, status_code=200, mimetype='application/json', charset='utf-8')
     
         else:
@@ -82,7 +95,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 temperature = req.params['temperature'] if 'temperature' in req.params else 1.0
             
             cache_name = f'fetch/{url}'
-            cached_data = get_cache(cache_name)
+            cached_data = get_cache(cache_name, required=True)
+
+            if cached_data is CACHE_ERROR:
+                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
             if cached_data is not None:
                 cached_data = json.loads(cached_data)
@@ -128,12 +144,13 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                             cached_data['repairs'] = repairs + 1
                             cached_data['timestamp'] = int(datetime.now(timezone.utc).timestamp())
                             
-                            set_cache(cache_name, json.dumps(cached_data, ensure_ascii=False), expire=86400)
+                            if not set_cache(cache_name, json.dumps(cached_data, ensure_ascii=False), expire=86400):
+                                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
-                            cache_names = scan_cache(r'fetch\?*')
+                            cache_names = scan_cache(r'fetch\?*', required=True)
 
-                            if len(cache_names) > 0:
-                                delete_cache(cache_names)
+                            if cache_names is CACHE_ERROR or len(cache_names) > 0 and delete_cache(cache_names) < 0:
+                                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
                     return func.HttpResponse(json.dumps(cached_data['data'], ensure_ascii=False), status_code=201, mimetype='application/json', charset='utf-8')
 
@@ -239,12 +256,13 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
                                                                 break
                                         
-                                                    set_cache(cache_name, json.dumps({'data': items1, 'timestamp': int(datetime.now(timezone.utc).timestamp())}, ensure_ascii=False), expire=86400)
+                                                    if not set_cache(cache_name, json.dumps({'data': items1, 'timestamp': int(datetime.now(timezone.utc).timestamp())}, ensure_ascii=False), expire=86400):
+                                                        return func.HttpResponse(status_code=500, mimetype='', charset='')
 
-                                                    cache_names = scan_cache(r'fetch\?*')
+                                                    cache_names = scan_cache(r'fetch\?*', required=True)
 
-                                                    if len(cache_names) > 0:
-                                                        delete_cache(cache_names)
+                                                    if cache_names is CACHE_ERROR or len(cache_names) > 0 and delete_cache(cache_names) < 0:
+                                                        return func.HttpResponse(status_code=500, mimetype='', charset='')
 
                                                     return func.HttpResponse(json.dumps(items1, ensure_ascii=False), status_code=201, mimetype='application/json', charset='utf-8')
             

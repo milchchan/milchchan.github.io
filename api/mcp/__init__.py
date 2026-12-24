@@ -10,7 +10,7 @@ import jwt
 from datetime import datetime, time as dtime, timezone
 from urllib.parse import urlparse
 from urllib.request import urlopen, Request
-from shared.cache import get_cache, scan_cache
+from shared.cache import CACHE_ERROR, get_cache, scan_cache
 
 import azure.functions as func
 
@@ -245,9 +245,20 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
         merged_data = []
 
+        def news_storage_error():
+            return func.HttpResponse(json.dumps({'jsonrpc': '2.0', 'id': identifier, 'error': {'code': -32603, 'message': 'News data is temporarily unavailable.'}}), status_code=500, headers=RESPONSE_HEADERS, mimetype='application/json', charset='utf-8')
+
         try:
-            for cache_name in scan_cache(f'fetch/*'):
-                cached_raw = get_cache(cache_name)
+            cache_names = scan_cache('fetch/*', required=True)
+
+            if cache_names is CACHE_ERROR:
+                return news_storage_error()
+
+            for cache_name in cache_names:
+                cached_raw = get_cache(cache_name, required=True)
+
+                if cached_raw is CACHE_ERROR:
+                    return news_storage_error()
 
                 if cached_raw is None:
                     continue

@@ -47,8 +47,9 @@ def load_mcp_module():
 
     shared_module = types.ModuleType('shared')
     shared_cache = types.ModuleType('shared.cache')
-    shared_cache.get_cache = lambda name: None
-    shared_cache.scan_cache = lambda pattern: []
+    shared_cache.CACHE_ERROR = object()
+    shared_cache.get_cache = lambda name, *, required=False: None
+    shared_cache.scan_cache = lambda pattern, *, required=False: []
     shared_module.cache = shared_cache
     sys.modules['shared'] = shared_module
     sys.modules['shared.cache'] = shared_cache
@@ -399,18 +400,21 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(result['isError'])
 
     def test_news_failure_returns_tool_error(self):
-        original_scan_cache = self.mcp.scan_cache
-        self.mcp.scan_cache = lambda pattern: (_ for _ in ()).throw(RuntimeError('failed'))
-
-        try:
-            response = self._call('tools/call', {'name': 'news'})
-        finally:
-            self.mcp.scan_cache = original_scan_cache
+        with mock.patch.object(self.mcp, 'scan_cache', side_effect=RuntimeError('failed')):
+            with self.assertLogs(level='ERROR'):
+                response = self._call('tools/call', {'name': 'news'})
 
         result = json.loads(response.get_body())['result']
         self.assertEqual(result['resultType'], 'complete')
         self.assertTrue(result['isError'])
         self.assertNotIn('failed', result['content'][0]['text'])
+
+    def test_news_redis_failure_returns_http_500(self):
+        with mock.patch.object(self.mcp, 'scan_cache', return_value=self.mcp.CACHE_ERROR):
+            response = self._call('tools/call', {'name': 'news'})
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(json.loads(response.get_body())['error']['code'], -32603)
 
     def test_legacy_initialize_lists_and_calls_weather(self):
         request = FakeHttpRequest(

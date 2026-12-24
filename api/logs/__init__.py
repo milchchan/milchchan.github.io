@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from shared import get_neighbors
 
 import azure.functions as func
+from azure.core.exceptions import AzureError, HttpResponseError
 from azure.cosmos.cosmos_client import CosmosClient
 
 
@@ -18,6 +19,10 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 order = req.params['order'] if 'order' in req.params else 'desc'
                 offset = int(req.params['offset']) if 'offset' in req.params else None
                 limit = int(req.params['limit']) if 'limit' in req.params else None
+
+                if offset is not None and offset < 0 or limit is not None and limit < 0:
+                    return func.HttpResponse(status_code=400, mimetype='', charset='')
+
                 path = req.params['path'] if 'path' in req.params else None
                 from_date = int(req.params['from']) if 'from' in req.params else None
                 to_date = int(req.params['to']) if 'to' in req.params else None
@@ -174,6 +179,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, AzureError) and (not isinstance(e, HttpResponseError) or e.status_code != 401):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {

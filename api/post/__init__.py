@@ -14,6 +14,7 @@ from urllib.request import urlopen, Request
 from PIL import Image
 
 import azure.functions as func
+from azure.core.exceptions import AzureError
 from azure.cosmos.cosmos_client import CosmosClient
 
 
@@ -371,6 +372,18 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
     
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, AzureError) or isinstance(e, KeyError) and e.args == ('AZURE_COSMOS_DB_CONNECTION_STRING',):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+        if isinstance(e, (KeyError, ValueError)) and e.__traceback__.tb_next is not None:
+            frame = e.__traceback__.tb_next.tb_frame
+            
+            if (
+                frame.f_code.co_name in ('from_connection_string', 'get_database_client', 'get_container_client')
+                and frame.f_globals.get('__name__', '').startswith('azure.cosmos.')
+            ):
+                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {

@@ -13,6 +13,7 @@ from uuid import uuid4
 from base64 import b64decode
 from urllib.parse import urlparse, urljoin
 from sqlalchemy import create_engine, or_, desc
+from sqlalchemy.exc import NoResultFound, SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from shared.models import Upload
 from shared.cache import scan_cache, delete_cache
@@ -275,6 +276,9 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, SQLAlchemyError) and not isinstance(e, NoResultFound):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {

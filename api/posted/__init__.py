@@ -10,6 +10,7 @@ from datetime import datetime
 from urllib.request import urlopen, Request
 
 import azure.functions as func
+from azure.core.exceptions import AzureError
 from azure.cosmos.cosmos_client import CosmosClient
 
 
@@ -21,12 +22,17 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             client = CosmosClient.from_connection_string(os.environ['AZURE_COSMOS_DB_CONNECTION_STRING'])
             database = client.get_database_client('Milch')
             container = database.get_container_client('Posts')
-            item = list(container.query_items(
+            items = list(container.query_items(
                 query="SELECT p.id, p.slug, p.type, p.animations, p.nsfw, p.random, p.accesses, p.timestamp FROM Posts AS p WHERE p.id = @identifier ORDER BY p.timestamp ASC OFFSET 0 LIMIT 1",
                 parameters=[
                     {'name': '@identifier', 'value': identifier}
                 ],
-                enable_cross_partition_query=True))[0]
+                enable_cross_partition_query=True))
+
+            if len(items) == 0:
+                return func.HttpResponse(status_code=404, mimetype='', charset='')
+
+            item = items[0]
             
             for key in item:
                 if key.startswith('_'):
@@ -128,12 +134,17 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             client = CosmosClient.from_connection_string(os.environ['AZURE_COSMOS_DB_CONNECTION_STRING'])
             database = client.get_database_client('Milch')
             container = database.get_container_client('Posts')
-            item = list(container.query_items(
+            items = list(container.query_items(
                 query="SELECT p.id, p.slug, p.type, p.digest, p.input, p.output, p.next, p.transcript, p.image, p.animations, p.name, p.language, p.nsfw, p.random, p.accesses, p.timestamp FROM Posts AS p WHERE p.id LIKE CONCAT(@identifier, '%') ORDER BY p.timestamp ASC OFFSET 0 LIMIT 1",
                 parameters=[
                     {'name': '@identifier', 'value': identifier}
                 ],
-                enable_cross_partition_query=True))[0]
+                enable_cross_partition_query=True))
+
+            if len(items) == 0:
+                return func.HttpResponse(status_code=404, mimetype='', charset='')
+
+            item = items[0]
             item['accesses'] += 1
             keys = []
 
@@ -163,6 +174,18 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f'{e}')
+
+        if isinstance(e, AzureError) or isinstance(e, KeyError) and e.args == ('AZURE_COSMOS_DB_CONNECTION_STRING',):
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
+
+        if isinstance(e, (KeyError, ValueError)) and e.__traceback__.tb_next is not None:
+            frame = e.__traceback__.tb_next.tb_frame
+            
+            if (
+                frame.f_code.co_name in ('from_connection_string', 'get_database_client', 'get_container_client')
+                and frame.f_globals.get('__name__', '').startswith('azure.cosmos.')
+            ):
+                return func.HttpResponse(status_code=500, mimetype='', charset='')
 
         return func.HttpResponse(json.dumps({
             'error': {
