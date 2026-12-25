@@ -1,26 +1,29 @@
 <!doctype html>
 <html lang="ja">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-617KR1WTYP"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-617KR1WTYP');
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#171916" media="(prefers-color-scheme: dark)" />
     <title>MILCHCHAN.COM NOTE</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css" integrity="sha384-vlBdW0r3AcZO/HboRPznQNowvexd3fY8qHOWkBi5q7KGgqJ+F48+DceybYmrVbmB" crossorigin="anonymous" />
-    <script src="https://kit.fontawesome.com/922939073a.js" crossorigin="anonymous"></script>
+    <script>
+      // ローカルファイルとして開くときは、解析タグや Web フォントを読み込まない。
+      if (location.protocol === "https:" || location.protocol === "http:") {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        gtag("js", new Date());
+        gtag("config", "G-617KR1WTYP");
+        const analytics = document.createElement("script");
+        analytics.async = true;
+        analytics.src = "https://www.googletagmanager.com/gtag/js?id=G-617KR1WTYP";
+        document.head.append(analytics);
+
+        const fonts = document.createElement("link");
+        fonts.rel = "stylesheet";
+        fonts.href = "https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Geist:ital,wght@0,100..900;1,100..900&display=swap";
+        document.head.append(fonts);
+      }
+    </script>
     <style media="screen">
 :root {
   color-scheme: light;
@@ -31,8 +34,8 @@
   --ink: #33374c;
   --muted: rgb(51 55 76 / 50%);
   --line: rgb(51 55 76 / 25%);
-  --accent: #8030FF;
-  --active: var(--accent);
+  --accent: #00e7ff;
+  --active: #00e7ff;
   --active-selection-ink: #161821;
   --control-ink: rgb(51 55 76 / 100%);
   --control-hover: rgb(131 137 163 / 25%);
@@ -44,7 +47,7 @@
   --heading-ink: rgb(51 55 76);
   --strong-ink: rgb(51 55 76);
   --em-ink: rgb(51 55 76);
-  --link-line: var(--accent);
+  --link-line: #00e7ff;
   --quote-ink: rgb(51 55 76 / 75%);
   --quote-border: #ffc7e5;
   --code-border: rgb(51 55 76 / 25%);
@@ -63,6 +66,8 @@
     --ink: #c6c8d1;
     --muted: rgb(198 200 209 / 50%);
     --line: rgb(198 200 209 / 25%);
+    --accent: #00e7ff;
+    --active: #00e7ff;
     --control-ink: rgb(198 200 209 / 100%);
     --control-hover: rgb(107 112 137 / 25%);
     --control-shadow: #0a0a0a1a;
@@ -73,6 +78,7 @@
     --heading-ink: rgb(198 200 209);
     --strong-ink: rgb(198 200 209);
     --em-ink: rgb(198 200 209);
+    --link-line: #00e7ff;
     --quote-ink: rgb(198 200 209 / 75%);
     --quote-border: #ffc7e5;
     --code-border: rgb(198 200 209 / 25%);
@@ -81,12 +87,6 @@
     --pre-bg: rgb(198 200 209 / 5%);
     --tooltip-ink: #161821;
     --tooltip-background: rgb(198 200 209 / 75%);
-  }
-}
-
-@supports (color: color(display-p3 1 1 1)) {
-  :root {
-    --accent: color(display-p3 0.464669 0.208272 0.962289);
   }
 }
 
@@ -211,6 +211,7 @@ button {
 .sidebar {
   position: fixed;
   z-index: 11;
+  pointer-events: none;
   top: 16px;
   left: 0;
   width: 48px;
@@ -274,6 +275,7 @@ button {
 
 .sidebar .button {
   display: flex;
+  pointer-events: auto;
   width: fit-content;
   height: 48px;
   margin: 0;
@@ -584,10 +586,6 @@ textarea:focus-visible,
   transform: scale(0.76);
 }
 
-.voice-reset-button .fa-solid {
-  font-size: 16px;
-}
-
 .spectral-control {
   position: absolute;
   z-index: 9;
@@ -691,23 +689,23 @@ textarea:focus-visible,
   transform: scale(1);
 }
 
-.icon-layer .fa-solid {
-  font-size: 16px;
-  line-height: 1;
+.fa-solid {
+  display: block;
+  width: auto;
+  height: 16px;
+  pointer-events: none;
 }
 
 .tts-play-layer .fa-play {
   margin-left: 1px;
 }
 
-.mode-button .fa-solid {
-  font-size: 16px;
+@keyframes fa-spin {
+  to { transform: rotate(1turn); }
 }
 
-.tts-reload-layer .fa-spin,
-.status-reload-layer .fa-spin {
-  --fa-animation-duration: 1000ms;
-  animation-play-state: paused;
+.fa-spin {
+  animation: fa-spin 1s linear infinite paused;
 }
 
 .document-state.is-saving .status-reload-layer .fa-spin {
@@ -879,7 +877,9 @@ textarea::placeholder {
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
-.markdown-body h4 {
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
   color: var(--heading-ink);
   font-family: "Noto Serif JP", serif;
   font-weight: 600;
@@ -910,20 +910,21 @@ textarea::placeholder {
   font-size: 16px;
 }
 
-.markdown-body p {
+.markdown-body p,
+.markdown-body .list-paragraph {
   margin: 0;
   padding: 0;
   transition: color 500ms ease;
 }
 
 .markdown-body strong {
-  color: var(--strong-ink);
+  color: var(--speaking-ink, var(--strong-ink));
   font-weight: 700;
   transition: color 500ms ease;
 }
 
 .markdown-body em {
-  color: var(--em-ink);
+  color: var(--speaking-ink, var(--em-ink));
   transition: color 500ms ease;
 }
 
@@ -956,32 +957,11 @@ textarea::placeholder {
   opacity: 1;
 }
 
-.math-inline,
-.math-display {
-  color: inherit;
-}
-
-.math-display {
-  margin: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  text-align: center;
-  transition: color 500ms ease;
-}
-
-.math-display .katex-display {
-  width: max-content;
-  min-width: 100%;
-  margin: 0;
-}
-
-.math-fallback,
-.markdown-body .katex-error {
-  color: var(--error) !important;
-}
-
 .markdown-body ul,
 .markdown-body ol {
+  /* 親の li の読み上げ色を、独立した子リストに継承しない。 */
+  --speaking-ink: initial;
+  color: var(--list-ink, var(--preview-ink));
   margin-block-start: 0;
   margin-block-end: 0;
   margin-left: 0;
@@ -998,27 +978,9 @@ textarea::placeholder {
   color: var(--accent);
 }
 
-.markdown-body .task-list {
-  padding-left: 8px;
-  list-style: none;
-}
-
-.markdown-body .task-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--preview-inner-gap);
-  padding-left: 0;
-}
-
-.markdown-body input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin: var(--preview-inner-gap) 8px 0 0;
-  accent-color: var(--accent);
-  pointer-events: none;
-}
-
 .markdown-body blockquote {
+  --speaking-ink: initial;
+  --list-ink: var(--quote-ink);
   margin: 0;
   padding: 0 0 0 var(--preview-inset);
   color: var(--quote-ink);
@@ -1072,8 +1034,8 @@ textarea::placeholder {
   transition: background-color 500ms ease;
 }
 
-.markdown-body > .is-tts-active:not(.is-tts-selection-segment),
-.markdown-body > .is-tts-active:not(.is-tts-selection-segment) :is(strong, em) {
+.markdown-body .is-tts-active:not(.is-tts-selection-segment) {
+  --speaking-ink: var(--active);
   color: var(--active);
 }
 
@@ -1184,6 +1146,9 @@ textarea.is-tts-selection-active::selection {
           </div>
         </aside>
 
+      <!-- SVG icons from Font Awesome Free 7.3.1 by @fontawesome, Copyright 2026 Fonticons, Inc.
+           https://fontawesome.com/license/free | CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+           Original paths with local sizing and accessibility attributes. -->
       <nav class="icon-controls" aria-label="ノートの操作">
         <div class="tts-control" id="tts-control">
           <button
@@ -1194,9 +1159,9 @@ textarea.is-tts-selection-active::selection {
             aria-label="読み上げ（TTS API接続後に利用できます）"
           >
             <span class="icon-swap tts-icon" aria-hidden="true">
-              <span class="icon-layer tts-play-layer"><i class="fa-solid fa-play"></i></span>
-              <span class="icon-layer tts-reload-layer"><i class="fa-solid fa-rotate fa-spin"></i></span>
-              <span class="icon-layer tts-pause-layer"><i class="fa-solid fa-pause"></i></span>
+              <span class="icon-layer tts-play-layer"><svg class="fa-solid fa-play" aria-hidden="true" viewBox="0 0 448 512"><path fill="currentColor" d="M91.2 36.9c-12.4-6.8-27.4-6.5-39.6 .7S32 57.9 32 72l0 368c0 14.1 7.5 27.2 19.6 34.4s27.2 7.5 39.6 .7l336-184c12.8-7 20.8-20.5 20.8-35.1s-8-28.1-20.8-35.1l-336-184z"/></svg></span>
+              <span class="icon-layer tts-reload-layer"><svg class="fa-solid fa-rotate fa-spin" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M480.1 192l7.9 0c13.3 0 24-10.7 24-24l0-144c0-9.7-5.8-18.5-14.8-22.2S477.9 .2 471 7L419.3 58.8C375 22.1 318 0 256 0 127 0 20.3 95.4 2.6 219.5 .1 237 12.2 253.2 29.7 255.7s33.7-9.7 36.2-27.1C79.2 135.5 159.3 64 256 64 300.4 64 341.2 79 373.7 104.3L327 151c-6.9 6.9-8.9 17.2-5.2 26.2S334.3 192 344 192l136.1 0zm29.4 100.5c2.5-17.5-9.7-33.7-27.1-36.2s-33.7 9.7-36.2 27.1c-13.3 93-93.4 164.5-190.1 164.5-44.4 0-85.2-15-117.7-40.3L185 361c6.9-6.9 8.9-17.2 5.2-26.2S177.7 320 168 320L24 320c-13.3 0-24 10.7-24 24L0 488c0 9.7 5.8 18.5 14.8 22.2S34.1 511.8 41 505l51.8-51.8C137 489.9 194 512 256 512 385 512 491.7 416.6 509.4 292.5z"/></svg></span>
+              <span class="icon-layer tts-pause-layer"><svg class="fa-solid fa-pause" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M48 32C21.5 32 0 53.5 0 80L0 432c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48L48 32zm224 0c-26.5 0-48 21.5-48 48l0 352c0 26.5 21.5 48 48 48l64 0c26.5 0 48-21.5 48-48l0-352c0-26.5-21.5-48-48-48l-64 0z"/></svg></span>
             </span>
           </button>
           <button
@@ -1207,7 +1172,7 @@ textarea.is-tts-selection-active::selection {
             aria-hidden="true"
             disabled
           >
-            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <svg class="fa-solid fa-rotate-left" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M24 192l144 0c9.7 0 18.5-5.8 22.2-14.8s1.7-19.3-5.2-26.2l-46.7-46.7c75.3-58.6 184.3-53.3 253.5 15.9 75 75 75 196.5 0 271.5s-196.5 75-271.5 0c-10.2-10.2-19-21.3-26.4-33-9.5-14.9-29.3-19.3-44.2-9.8s-19.3 29.3-9.8 44.2C49.7 408.7 61.4 423.5 75 437 175 537 337 537 437 437S537 175 437 75C342.8-19.3 193.3-24.7 92.7 58.8L41 7C34.1 .2 23.8-1.9 14.8 1.8S0 14.3 0 24L0 168c0 13.3 10.7 24 24 24z"/></svg>
           </button>
         </div>
         <div class="mode-control" role="group" aria-label="表示モード">
@@ -1218,7 +1183,7 @@ textarea.is-tts-selection-active::selection {
             aria-label="編集"
             aria-pressed="true"
           >
-            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            <svg class="fa-solid fa-pen" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M352.9 21.2L308 66.1 445.9 204 490.8 159.1C504.4 145.6 512 127.2 512 108s-7.6-37.6-21.2-51.1L455.1 21.2C441.6 7.6 423.2 0 404 0s-37.6 7.6-51.1 21.2zM274.1 100L58.9 315.1c-10.7 10.7-18.5 24.1-22.6 38.7L.9 481.6c-2.3 8.3 0 17.3 6.2 23.4s15.1 8.5 23.4 6.2l127.8-35.5c14.6-4.1 27.9-11.8 38.7-22.6L412 237.9 274.1 100z"/></svg>
           </button>
           <button
             class="icon-button mode-button"
@@ -1227,7 +1192,7 @@ textarea.is-tts-selection-active::selection {
             aria-label="プレビュー"
             aria-pressed="false"
           >
-            <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            <svg class="fa-solid fa-eye" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M288 32c-80.8 0-145.5 36.8-192.6 80.6-46.8 43.5-78.1 95.4-93 131.1-3.3 7.9-3.3 16.7 0 24.6 14.9 35.7 46.2 87.7 93 131.1 47.1 43.7 111.8 80.6 192.6 80.6s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1 3.3-7.9 3.3-16.7 0-24.6-14.9-35.7-46.2-87.7-93-131.1-47.1-43.7-111.8-80.6-192.6-80.6zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64-11.5 0-22.3-3-31.7-8.4-1 10.9-.1 22.1 2.9 33.2 13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-12.2-45.7-55.5-74.8-101.1-70.8 5.3 9.3 8.4 20.1 8.4 31.7z"/></svg>
           </button>
         </div>
       </nav>
@@ -1275,9 +1240,9 @@ textarea.is-tts-selection-active::selection {
       <footer class="status-bar">
         <span class="document-state">
           <span class="icon-swap status-icon" aria-hidden="true">
-            <span class="icon-layer status-check-layer"><i class="fa-solid fa-check"></i></span>
-            <span class="icon-layer status-reload-layer"><i class="fa-solid fa-rotate fa-spin"></i></span>
-            <span class="icon-layer status-error-layer"><i class="fa-solid fa-exclamation"></i></span>
+            <span class="icon-layer status-check-layer"><svg class="fa-solid fa-check" aria-hidden="true" viewBox="0 0 448 512"><path fill="currentColor" d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z"/></svg></span>
+            <span class="icon-layer status-reload-layer"><svg class="fa-solid fa-rotate fa-spin" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M480.1 192l7.9 0c13.3 0 24-10.7 24-24l0-144c0-9.7-5.8-18.5-14.8-22.2S477.9 .2 471 7L419.3 58.8C375 22.1 318 0 256 0 127 0 20.3 95.4 2.6 219.5 .1 237 12.2 253.2 29.7 255.7s33.7-9.7 36.2-27.1C79.2 135.5 159.3 64 256 64 300.4 64 341.2 79 373.7 104.3L327 151c-6.9 6.9-8.9 17.2-5.2 26.2S334.3 192 344 192l136.1 0zm29.4 100.5c2.5-17.5-9.7-33.7-27.1-36.2s-33.7 9.7-36.2 27.1c-13.3 93-93.4 164.5-190.1 164.5-44.4 0-85.2-15-117.7-40.3L185 361c6.9-6.9 8.9-17.2 5.2-26.2S177.7 320 168 320L24 320c-13.3 0-24 10.7-24 24L0 488c0 9.7 5.8 18.5 14.8 22.2S34.1 511.8 41 505l51.8-51.8C137 489.9 194 512 256 512 385 512 491.7 416.6 509.4 292.5z"/></svg></span>
+            <span class="icon-layer status-error-layer"><svg class="fa-solid fa-exclamation" aria-hidden="true" viewBox="0 0 128 512"><path fill="currentColor" d="M64 432c22.1 0 40 17.9 40 40s-17.9 40-40 40-40-17.9-40-40c0-22.1 17.9-40 40-40zM64 0c26.5 0 48 21.5 48 48 0 .6 0 1.1 0 1.7l-16 304c-.9 17-15 30.3-32 30.3S33 370.7 32 353.7L16 49.7c0-.6 0-1.1 0-1.7 0-26.5 21.5-48 48-48z"/></svg></span>
           </span>
         </span>
         <span id="word-count">0</span>
@@ -1285,12 +1250,12 @@ textarea.is-tts-selection-active::selection {
       </div>
     </main>
 
-    <script
-      src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"
-      integrity="sha384-AtrdNsnxl/75rvBneBVH7DtOvCxSVahR2zWqle1coBKd8DEmLoviqNeJSx64gNAs"
-      crossorigin="anonymous"
-    ></script>
-    <script type="module">
+    <script>
+(() => {
+"use strict";
+
+const { parseMarkdown, compileMarkdown } = embeddedMarkdown();
+
 const STORAGE_KEY = "note";
 const VOICE_DATABASE_NAME = "note";
 const VOICE_DATABASE_VERSION = 1;
@@ -1347,10 +1312,7 @@ const TTS_OUTPUT_DRAIN_MAX_SECONDS = 0.5;
 const TTS_PREVIEW_SCROLL_MARGIN = 32;
 const NORMAL_VOICE_INDEX = 0;
 const QUOTE_VOICE_INDEX = 1;
-const REFERENCE_VOICE_URLS = [
-  new URL("./sounds/merku.ja.wav", import.meta.url),
-  new URL("./sounds/milch.ja.wav", import.meta.url),
-];
+const REFERENCE_VOICE_URLS = ["./sounds/merku.ja.wav", "./sounds/milch.ja.wav"];
 
 const sampleNote = `# こんにちは！
 
@@ -1390,28 +1352,17 @@ const spectralContext = spectralAnalyzer.getContext("2d");
 
 let previewing = false;
 let renderedPreviewSource = null;
-let saveTimer;
-let isLocalStorageSaving = false;
-let isVoiceSaving = false;
+let markdownEvents = [];
+let saveTimer = null;
+let pendingVoiceSaves = 0;
+let noteSaveFailed = false;
+let voiceSaveFailed = false;
+let temporaryErrorTimer = null;
 let voiceResetButtonRevision = 0;
 let fileDragDepth = 0;
 let ttsHandler = null;
 let ttsState = "idle";
-let ttsProgress = "";
-let ttsRunId = 0;
-let ttsAbortController = null;
-let ttsRunPromise = null;
-let currentTtsSelection = null;
-let ttsStatusResetTimer;
-let ttsPlaybackRequested = true;
-let ttsPlaybackResume = null;
-let ttsIsGeneratingAudio = false;
-let activeAudioContext = null;
-let activeAudioSource = null;
-let activeAudioGain = null;
-let activeAudioAnalyser = null;
-let activeAudioEndTime = null;
-let activeAudioStopPromise = null;
+let ttsRun = null;
 let tooltipMeasureFrame = null;
 let spectralFrequencyData = null;
 let spectralBarDescriptors = [];
@@ -1428,7 +1379,6 @@ let spectralAnimationFrame = null;
 let spectralLastTimestamp = null;
 let activeTtsSegmentIndex = null;
 const referenceVoiceCache = new Map();
-const mathRenderCache = new Map();
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -1650,11 +1600,10 @@ function renderSpectralAnalyzer(timestamp) {
 
   const isAudioPlaying = Boolean(
     ttsState === "playing" &&
-    activeAudioContext?.state === "running" &&
-    activeAudioAnalyser &&
+    ttsRun?.audioContext?.state === "running" &&
     spectralFrequencyData
   );
-  const isLoading = ttsState === "generating" || ttsIsGeneratingAudio;
+  const isLoading = ttsState === "generating" || Boolean(ttsRun?.waitingForAudio);
   let isLoadingResetting = isLoading && spectralLoadingStartedAt === 0;
 
   if (
@@ -1671,7 +1620,7 @@ function renderSpectralAnalyzer(timestamp) {
   const shouldAnalyzeAudio = isAudioPlaying && !isReleasing;
 
   if (shouldAnalyzeAudio) {
-    activeAudioAnalyser.getFloatFrequencyData(spectralFrequencyData);
+    ttsRun.analyser.getFloatFrequencyData(spectralFrequencyData);
     let energyTotal = 0;
     let energyCount = 0;
 
@@ -1763,407 +1712,108 @@ function renderSpectralAnalyzer(timestamp) {
   }
 }
 
-function escapeHtml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
 function isSafeImageUrl(value) {
   try {
-    const url = new URL(value);
-    return url.protocol === "https:" && value.toLowerCase().startsWith("https://");
+    return /^https:\/\//i.test(value) && new URL(value).protocol === "https:";
   } catch {
     return false;
   }
 }
 
-function renderMath(source, displayMode) {
-  const math = source.trim();
-  const cacheKey = `${displayMode ? "display" : "inline"}\u0000${math}`;
-  if (mathRenderCache.has(cacheKey)) return mathRenderCache.get(cacheKey);
-
-  const tagName = displayMode ? "div" : "span";
-  const className = displayMode ? "math-display" : "math-inline";
-  let content;
-  let fallbackClass = "";
-
-  if (typeof window.katex?.renderToString === "function") {
-    try {
-      content = window.katex.renderToString(math, {
-        displayMode,
-        throwOnError: false,
-        trust: false,
-        output: "htmlAndMathml",
-      });
-    } catch {
-      content = escapeHtml(math);
-      fallbackClass = " math-fallback";
+// template の中で URL を検査し、許可しない画像は読み込み前に説明文に戻す。
+function renderMarkdown(events, selection = null) {
+  const template = document.createElement("template");
+  template.innerHTML = compileMarkdown(events, selection);
+  const fragment = template.content;
+  for (const image of fragment.querySelectorAll("img")) {
+    if (!isSafeImageUrl(image.getAttribute("src"))) {
+      image.replaceWith(image.alt);
+      continue;
     }
-  } else {
-    content = escapeHtml(math);
-    fallbackClass = " math-fallback";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
   }
-
-  const html = `<${tagName} class="${className}${fallbackClass}">${content}</${tagName}>`;
-  mathRenderCache.set(cacheKey, html);
-  return html;
-}
-
-function renderInline(source) {
-  const codeTokens = [];
-  const imageTokens = [];
-  const mathTokens = [];
-  let text = source.replace(/`([^`]+)`/g, (_, code) => {
-    const token = `\uE000${codeTokens.length}\uE001`;
-    codeTokens.push(`<code>${escapeHtml(code)}</code>`);
-    return token;
-  });
-
-  text = text.replace(/!\[([^\]]*)]\(([^)\s]+)\)/g, (_, alt, url) => {
-    if (!isSafeImageUrl(url)) return alt;
-
-    const token = `\uE002${imageTokens.length}\uE003`;
-    imageTokens.push(
-      `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`,
-    );
-    return token;
-  });
-
-  text = text.replace(
-    /(?<!\\)\$(?!\$)((?:\\\$|[^$\n])+?)(?<!\\)\$(?!\$)/g,
-    (match, math) => {
-      if (!math.trim() || math.trim() !== math) return match;
-
-      const token = `\uE004${mathTokens.length}\uE005`;
-      mathTokens.push(renderMath(math, false));
-      return token;
-    },
-  );
-  text = text.replace(/\\\$/g, "$");
-
-  text = escapeHtml(text);
-  text = text.replace(/\[([^\]]+)]\(([^)\s]+)\)/g, (_, label, url) => {
-    const normalizedUrl = url.toLowerCase();
-    const isSafe =
-      normalizedUrl.startsWith("https://") ||
-      normalizedUrl.startsWith("http://") ||
-      normalizedUrl.startsWith("mailto:");
-    return isSafe
-      ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
-      : label;
-  });
-  text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  text = text.replace(/__([^_]+)__/g, "<strong>$1</strong>");
-  text = text.replace(/~~([^~]+)~~/g, "<del>$1</del>");
-  text = text.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
-  text = text.replace(/(^|[^_])_([^_\n]+)_/g, "$1<em>$2</em>");
-  text = text.replace(/\uE000(\d+)\uE001/g, (_, index) => codeTokens[Number(index)]);
-  text = text.replace(/\uE002(\d+)\uE003/g, (_, index) => imageTokens[Number(index)]);
-  text = text.replace(/\uE004(\d+)\uE005/g, (_, index) => mathTokens[Number(index)]);
-
-  return text;
-}
-
-function isBlockStart(line) {
-  return (
-    /^#{1,4}\s/.test(line) ||
-    /^>\s?/.test(line) ||
-    /^[-*+]\s+/.test(line) ||
-    /^\d+\.\s+/.test(line) ||
-    /^```/.test(line) ||
-    /^\s*\$\$/.test(line) ||
-    /^\s*(---+|___+|\*\*\*+)\s*$/.test(line)
-  );
-}
-
-function renderMarkdown(markdown) {
-  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
-  const html = [];
-
-  for (let index = 0; index < lines.length; ) {
-    const line = lines[index];
-
-    if (!line.trim()) {
-      index += 1;
+  for (const link of fragment.querySelectorAll("a")) {
+    if (!link.getAttribute("href")) {
+      link.removeAttribute("href");
       continue;
     }
-
-    const fence = line.match(/^```\s*([\w-]*)\s*$/);
-    if (fence) {
-      const codeLines = [];
-      index += 1;
-      while (index < lines.length && !/^```\s*$/.test(lines[index])) {
-        codeLines.push(lines[index]);
-        index += 1;
-      }
-      if (index < lines.length) index += 1;
-      const language = fence[1] ? ` class="language-${escapeHtml(fence[1])}"` : "";
-      html.push(`<pre><code${language}>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
-      continue;
-    }
-
-    const singleLineMath = line.match(/^\s*\$\$(.+?)\$\$\s*$/);
-    if (singleLineMath) {
-      html.push(renderMath(singleLineMath[1], true));
-      index += 1;
-      continue;
-    }
-
-    if (/^\s*\$\$\s*$/.test(line)) {
-      let closingIndex = index + 1;
-      while (
-        closingIndex < lines.length &&
-        !/^\s*\$\$\s*$/.test(lines[closingIndex])
-      ) {
-        closingIndex += 1;
-      }
-
-      if (closingIndex < lines.length) {
-        html.push(renderMath(lines.slice(index + 1, closingIndex).join("\n"), true));
-        index = closingIndex + 1;
-        continue;
-      }
-    }
-
-    const heading = line.match(/^(#{1,4})\s+(.+)$/);
-    if (heading) {
-      const level = heading[1].length;
-      html.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
-      index += 1;
-      continue;
-    }
-
-    if (/^\s*(---+|___+|\*\*\*+)\s*$/.test(line)) {
-      html.push("<hr>");
-      index += 1;
-      continue;
-    }
-
-    if (/^>\s?/.test(line)) {
-      const quoteLines = [];
-      while (index < lines.length && /^>\s?/.test(lines[index])) {
-        quoteLines.push(lines[index].replace(/^>\s?/, ""));
-        index += 1;
-      }
-      html.push(`<blockquote><p>${quoteLines.map(renderInline).join("<br>")}</p></blockquote>`);
-      continue;
-    }
-
-    if (/^[-*+]\s+/.test(line)) {
-      const items = [];
-      let hasTasks = false;
-      while (index < lines.length && /^[-*+]\s+/.test(lines[index])) {
-        const item = lines[index].replace(/^[-*+]\s+/, "");
-        const task = item.match(/^\[([ xX])]\s*(.*)$/);
-        if (task) {
-          hasTasks = true;
-          const checked = task[1].toLowerCase() === "x" ? " checked" : "";
-          items.push(
-            `<li class="task-item"><input type="checkbox" tabindex="-1" aria-disabled="true"${checked}><span>${renderInline(task[2])}</span></li>`,
-          );
-        } else {
-          items.push(`<li>${renderInline(item)}</li>`);
-        }
-        index += 1;
-      }
-      html.push(`<ul${hasTasks ? ' class="task-list"' : ""}>${items.join("")}</ul>`);
-      continue;
-    }
-
-    if (/^\d+\.\s+/.test(line)) {
-      const items = [];
-      while (index < lines.length && /^\d+\.\s+/.test(lines[index])) {
-        items.push(`<li>${renderInline(lines[index].replace(/^\d+\.\s+/, ""))}</li>`);
-        index += 1;
-      }
-      html.push(`<ol>${items.join("")}</ol>`);
-      continue;
-    }
-
-    const paragraph = [line];
-    index += 1;
-    while (index < lines.length && lines[index].trim() && !isBlockStart(lines[index])) {
-      paragraph.push(lines[index]);
-      index += 1;
-    }
-    html.push(`<p>${paragraph.map(renderInline).join("<br>")}</p>`);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
   }
-
-  return html.join("\n");
+  return fragment;
 }
 
-function elementToSpeechText(element) {
-  if (element.matches(".math-display")) return "";
+const SPEECH_BLOCKS = "p, .list-paragraph, h1, h2, h3, h4, h5, h6, pre";
 
-  if (element.matches("ul, ol")) {
-    return Array.from(element.querySelectorAll(":scope > li"))
-      .map((item) => elementToSpeechText(item))
-      .filter(Boolean)
-      .join("。");
+// 親の li ではなく、表示順に並んだ個々の段落・見出し・コードを読む。
+function speechText(node, range) {
+  if (range && !range.intersectsNode(node)) return "";
+  if (node.nodeType === Node.TEXT_NODE) {
+    const start = node === range?.startContainer ? range.startOffset : 0;
+    const end = node === range?.endContainer ? range.endOffset : node.length;
+    return node.data.slice(start, end);
   }
-
-  const clone = element.cloneNode(true);
-  clone.querySelectorAll(".math-inline, .math-display").forEach((math) => {
-    math.replaceWith(" ");
-  });
-  clone.querySelectorAll("img").forEach((image) => {
-    image.replaceWith(image.getAttribute("alt")?.trim() || "");
-  });
-  clone.querySelectorAll("br").forEach((lineBreak) => lineBreak.replaceWith("\n"));
-
-  return clone.textContent
-    .replace(/\s*\n+\s*/g, "。")
-    .replace(/。{2,}/g, "。")
-    .replace(/[ \t]+/g, " ")
-    .trim();
+  if (node.nodeType !== Node.ELEMENT_NODE) return "";
+  if (node.matches("img")) return node.alt;
+  if (node.matches("br")) return "\n";
+  return Array.from(node.childNodes, child => speechText(child, range)).join("");
 }
 
-function markdownToSpeechSegments(markdown) {
-  const container = document.createElement("div");
-  container.innerHTML = renderMarkdown(markdown);
-
-  return Array.from(container.children)
-    .map((element, previewIndex) => ({
-      text: elementToSpeechText(element),
-      voiceIndex: element.matches("blockquote")
-        ? QUOTE_VOICE_INDEX
-        : NORMAL_VOICE_INDEX,
-      previewIndex,
-    }))
-    .filter((segment) => segment.text);
-}
-
-function getPreviewSelectionSpeechSegments() {
-  const selection = window.getSelection();
-
-  if (
-    !previewing ||
-    !selection ||
-    selection.isCollapsed ||
-    !previewPane.contains(selection.anchorNode) ||
-    !previewPane.contains(selection.focusNode)
-  ) {
-    return null;
-  }
-
-  const selectionRange = selection.getRangeAt(0).cloneRange();
+function collectSpeechSegments(container, range = null) {
   const segments = [];
-
-  Array.from(previewPane.children).forEach((element, previewIndex) => {
-    if (!selectionRange.intersectsNode(element)) return;
-
-    const elementRange = document.createRange();
-    elementRange.selectNodeContents(element);
-    const segmentRange = selectionRange.cloneRange();
-
-    if (
-      segmentRange.compareBoundaryPoints(Range.START_TO_START, elementRange) < 0
-    ) {
-      segmentRange.setStart(elementRange.startContainer, elementRange.startOffset);
-    }
-
-    if (
-      segmentRange.compareBoundaryPoints(Range.END_TO_END, elementRange) > 0
-    ) {
-      segmentRange.setEnd(elementRange.endContainer, elementRange.endOffset);
-    }
-
-    if (segmentRange.collapsed) return;
-
-    const selectedElement = element.cloneNode(false);
-    selectedElement.append(segmentRange.cloneContents());
-    const text = elementToSpeechText(selectedElement);
-
+  container.querySelectorAll(SPEECH_BLOCKS).forEach((element, previewIndex) => {
+    const text = speechText(element, range)
+      .trim()
+      .replace(/\s*\n+\s*/g, "。")
+      .replace(/。{2,}/g, "。")
+      .replace(/[ \t]+/g, " ");
     if (!text) return;
 
     segments.push({
       text,
-      voiceIndex: element.matches("blockquote")
-        ? QUOTE_VOICE_INDEX
-        : NORMAL_VOICE_INDEX,
+      voiceIndex: element.closest("blockquote") ? QUOTE_VOICE_INDEX : NORMAL_VOICE_INDEX,
       previewIndex,
-      isSelection: true,
     });
   });
-
-  return { segments, source: "preview", range: selectionRange };
+  return segments;
 }
 
-function getEditorTtsSelection() {
-  const start = input.selectionStart;
-  const end = input.selectionEnd;
-  const isSelection = start !== end;
-  const inputWasFocused = document.activeElement === input;
+function getTtsPosition() {
+  const selection = previewing ? window.getSelection() : null;
+  const hasPreviewRange = selection && !selection.isCollapsed &&
+    previewPane.contains(selection.anchorNode) && previewPane.contains(selection.focusNode);
 
-  if (previewing) return null;
-
-  let markdown = isSelection
-    ? input.value.slice(start, end)
-    : input.value.slice(start);
-  const lineStart = input.value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-  const linePrefix = input.value.slice(lineStart, start);
-  const startsInsideQuote = /^\s*>/.test(linePrefix);
-
-  if (startsInsideQuote && !/^\s*>/.test(markdown)) {
-    markdown = `> ${markdown}`;
-  }
-
-  let segments = markdownToSpeechSegments(markdown);
-
-  if (!isSelection && segments.length === 0) {
-    segments = markdownToSpeechSegments(input.value);
-  }
-
-  segments = segments.map((segment) => ({
-    ...segment,
-    previewIndex: null,
-    isSelection,
-  }));
-
+  // プレビューから開始した場合も、編集に戻ったときの比較用にカーソル位置を記録する。
   return {
-    segments,
-    source: "editor",
-    range: null,
-    start,
-    end,
-    isSelection,
-    inputWasFocused,
+    preview: previewing,
+    start: input.selectionStart,
+    end: input.selectionEnd,
+    range: hasPreviewRange ? selection.getRangeAt(0).cloneRange() : null,
   };
 }
 
-function getCurrentTtsSelection() {
-  return previewing
-    ? getPreviewSelectionSpeechSegments()
-    : getEditorTtsSelection();
+function hasNewTtsPosition(previous, current) {
+  if (!current.preview) {
+    return current.start !== previous.start || current.end !== previous.end;
+  }
+  if (!current.range) return false;
+  return !previous.range ||
+    current.range.compareBoundaryPoints(Range.START_TO_START, previous.range) !== 0 ||
+    current.range.compareBoundaryPoints(Range.END_TO_END, previous.range) !== 0;
 }
 
-function sameTtsSelection(first, second) {
-  if (first === second) return true;
-  if (!first || !second || first.source !== second.source) return false;
+function speechSegmentsForPosition(position) {
+  const { preview, start, end, range } = position;
+  if (preview) return collectSpeechSegments(previewPane, range);
 
-  if (first.source === "editor") {
-    return first.start === second.start && first.end === second.end;
+  // 初回ロード直後や文末からは全文を読み上げる。
+  if (start === end && (start === 0 || start >= input.value.trimEnd().length)) {
+    return collectSpeechSegments(previewPane);
   }
-
-  if (first.source === "preview") {
-    const firstRange = first.range;
-    const secondRange = second.range;
-
-    return Boolean(
-      firstRange &&
-        secondRange &&
-        firstRange.startContainer === secondRange.startContainer &&
-        firstRange.startOffset === secondRange.startOffset &&
-        firstRange.endContainer === secondRange.endContainer &&
-        firstRange.endOffset === secondRange.endOffset,
-    );
-  }
-
-  return false;
+  const to = start === end ? input.value.length : end;
+  return collectSpeechSegments(renderMarkdown(markdownEvents, { source: input.value, start, end: to }));
 }
 
 function scrollPreviewToTtsSegment(element) {
@@ -2207,7 +1857,7 @@ function setActiveTtsSegment(previewIndex, isSelection = false) {
     ?.classList.remove("is-tts-active", "is-tts-selection-segment");
 
   if (previewIndex === null) return;
-  const activeElement = previewPane.children[previewIndex];
+  const activeElement = previewPane.querySelectorAll(SPEECH_BLOCKS)[previewIndex];
   activeElement?.classList.add("is-tts-active");
   if (isSelection) {
     activeElement?.classList.add("is-tts-selection-segment");
@@ -2237,157 +1887,107 @@ function openVoiceDatabase() {
   });
 }
 
-async function saveVoiceBlobs(blobs, names) {
+async function storeVoices(files) {
   const database = await openVoiceDatabase();
-
   try {
     await new Promise((resolve, reject) => {
       const transaction = database.transaction(VOICE_OBJECT_STORE, "readwrite");
-      const rejectTransaction = () => reject(
-        transaction.error || new Error("参照音声を保存できませんでした"),
-      );
-
       transaction.oncomplete = resolve;
-      transaction.onerror = rejectTransaction;
-      transaction.onabort = rejectTransaction;
-      const objectStore = transaction.objectStore(VOICE_OBJECT_STORE);
-      objectStore.put(blobs, VOICE_RECORD_KEY);
-      objectStore.put(names, VOICE_NAME_RECORD_KEY);
+      transaction.onerror = transaction.onabort = () => reject(
+        transaction.error || new Error("参照音声を更新できませんでした"),
+      );
+      const store = transaction.objectStore(VOICE_OBJECT_STORE);
+      if (files.length) {
+        const blobs = files.map(file => new Blob([file], { type: file.type || "audio/wav" }));
+        store.put(blobs, VOICE_RECORD_KEY);
+        store.put(files.map(file => file.name), VOICE_NAME_RECORD_KEY);
+      } else {
+        store.delete(VOICE_RECORD_KEY);
+        store.delete(VOICE_NAME_RECORD_KEY);
+      }
     });
+    referenceVoiceCache.clear();
   } finally {
     database.close();
   }
 }
 
-async function deleteStoredVoiceBlobs() {
-  const database = await openVoiceDatabase();
+async function loadVoiceRecord(key) {
+  if (!window.indexedDB) return [];
 
-  try {
-    await new Promise((resolve, reject) => {
-      const transaction = database.transaction(VOICE_OBJECT_STORE, "readwrite");
-      const rejectTransaction = () => reject(
-        transaction.error || new Error("参照音声を削除できませんでした"),
-      );
-
-      transaction.oncomplete = resolve;
-      transaction.onerror = rejectTransaction;
-      transaction.onabort = rejectTransaction;
-      const objectStore = transaction.objectStore(VOICE_OBJECT_STORE);
-      objectStore.delete(VOICE_RECORD_KEY);
-      objectStore.delete(VOICE_NAME_RECORD_KEY);
-    });
-  } finally {
-    database.close();
-  }
-
-  referenceVoiceCache.clear();
-}
-
-async function loadVoiceBlobs() {
-  if (!window.indexedDB) return null;
-
-  let database = null;
-
+  let database;
   try {
     database = await openVoiceDatabase();
-    const value = await new Promise((resolve, reject) => {
-      const transaction = database.transaction(VOICE_OBJECT_STORE, "readonly");
-      const request = transaction.objectStore(VOICE_OBJECT_STORE).get(VOICE_RECORD_KEY);
+    const values = await new Promise((resolve, reject) => {
+      const store = database.transaction(VOICE_OBJECT_STORE).objectStore(VOICE_OBJECT_STORE);
+      const request = store.get(key);
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("参照音声を読み込めませんでした"));
+      request.onerror = () => reject(request.error);
     });
-
-    if (!Array.isArray(value)) return null;
-    const blobs = value.filter((value) => value instanceof Blob);
-    return blobs.length > 0 ? blobs : null;
+    if (!Array.isArray(values)) return [];
+    return key === VOICE_RECORD_KEY
+      ? values.filter(value => value instanceof Blob)
+      : values.filter(name => typeof name === "string" && name.length > 0);
   } catch (error) {
     console.warn("IndexedDBの参照音声を読み込めませんでした", error);
-    return null;
+    return [];
   } finally {
     database?.close();
   }
 }
 
-async function loadVoiceNames() {
-  if (!window.indexedDB) return null;
+// 音声と表示名はともに、通常文は最後の偶数インデックス、引用は最後の奇数インデックスを使う。
+function selectStoredReferenceVoice(voiceIndex, values) {
+  if (values.length <= 1) return values[0];
+  const last = values.length - 1;
+  return values[last % 2 === voiceIndex ? last : last - 1];
+}
 
-  let database = null;
+// 標準音声は MIME 型に頼らず、RIFF 内に書式と空でない音声データがあることを確認する。
+function hasWaveSamples(buffer) {
+  const view = new DataView(buffer);
+  const tag = offset => String.fromCharCode(...new Uint8Array(buffer, offset, 4));
+  if (buffer.byteLength < 12 || tag(0) !== "RIFF" || tag(8) !== "WAVE") return false;
+  const end = 8 + view.getUint32(4, true);
+  if (end > buffer.byteLength) return false;
 
-  try {
-    database = await openVoiceDatabase();
-    const value = await new Promise((resolve, reject) => {
-      const transaction = database.transaction(VOICE_OBJECT_STORE, "readonly");
-      const request = transaction.objectStore(VOICE_OBJECT_STORE).get(VOICE_NAME_RECORD_KEY);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error("参照音声名を読み込めませんでした"));
-    });
-
-    if (!Array.isArray(value)) return null;
-    const names = value.filter((value) => typeof value === "string" && value.length > 0);
-    return names.length > 0 ? names : null;
-  } catch (error) {
-    console.warn("IndexedDBの参照音声名を読み込めませんでした", error);
-    return null;
-  } finally {
-    database?.close();
+  let blockSize = 0;
+  let dataSize = 0;
+  for (let offset = 12; offset < end;) {
+    const start = offset + 8;
+    if (start > end) return false;
+    const type = tag(offset);
+    const size = view.getUint32(offset + 4, true);
+    if (start + size > end) return false;
+    if (type === "fmt ") {
+      if (size < 16) return false;
+      blockSize = view.getUint16(start + 12, true);
+    } else if (type === "data") {
+      dataSize = size;
+    }
+    // メタデータなど奇数バイトのチャンクにはパディングが付く。
+    offset = start + size + (size % 2);
   }
+  return blockSize > 0 && dataSize > 0 && dataSize % blockSize === 0;
 }
 
-function selectStoredReferenceVoice(voiceIndex, blobs) {
-  if (!Array.isArray(blobs) || blobs.length === 0) return null;
-  if (blobs.length === 1) return blobs[0];
-
-  const expectedParity = voiceIndex % 2;
-  for (let index = blobs.length - 1; index >= 0; index -= 1) {
-    if (index % 2 === expectedParity) return blobs[index];
-  }
-
-  return blobs[0];
-}
-
-function selectStoredReferenceVoiceName(voiceIndex, names) {
-  if (!Array.isArray(names) || names.length === 0) return null;
-  if (names.length === 1) return names[0];
-
-  const expectedParity = voiceIndex % 2;
-  for (let index = names.length - 1; index >= 0; index -= 1) {
-    if (index % 2 === expectedParity) return names[index];
-  }
-
-  return names[0];
-}
-
-function getEffectiveVoiceNames(names) {
-  if (!Array.isArray(names) || names.length <= 2) return names || [];
-
-  return [
-    selectStoredReferenceVoiceName(NORMAL_VOICE_INDEX, names),
-    selectStoredReferenceVoiceName(QUOTE_VOICE_INDEX, names),
-  ].filter(Boolean);
-}
-
-async function getReferenceVoice(voiceIndex, storedVoices) {
+async function getReferenceVoice(voiceIndex, storedVoices, signal) {
   const storedVoice = selectStoredReferenceVoice(voiceIndex, storedVoices);
   if (storedVoice) return storedVoice;
 
-  if (!referenceVoiceCache.has(voiceIndex)) {
-    const request = fetch(REFERENCE_VOICE_URLS[voiceIndex]).then(async (response) => {
-      if (!response.ok) {
-        throw new Error("参照音声を読み込めませんでした");
-      }
+  const cached = referenceVoiceCache.get(voiceIndex);
+  if (cached) return cached;
 
-      return response.blob();
-    });
-
-    referenceVoiceCache.set(voiceIndex, request);
+  // 進行中の取得は読み上げと一緒に中断し、検査済みの音声だけを次回も使う。
+  const response = await fetch(REFERENCE_VOICE_URLS[voiceIndex], { cache: "no-cache", signal });
+  if (!response.ok) throw new Error("参照音声を読み込めませんでした");
+  const voice = await response.blob();
+  if (!hasWaveSamples(await voice.arrayBuffer())) {
+    throw new Error("標準の参照音声が正しいWAVファイルではありません");
   }
-
-  try {
-    return await referenceVoiceCache.get(voiceIndex);
-  } catch (error) {
-    referenceVoiceCache.delete(voiceIndex);
-    throw error;
-  }
+  throwIfAborted(signal);
+  referenceVoiceCache.set(voiceIndex, voice);
+  return voice;
 }
 
 function abortError() {
@@ -2398,11 +1998,12 @@ function throwIfAborted(signal) {
   if (signal.aborted) throw abortError();
 }
 
-async function synthesizeSegment(segment, signal, storedVoices) {
+async function synthesizeSegment(segment, run, storedVoices) {
+  const { signal } = run.controller;
   const formData = new FormData();
   formData.append(
     "file",
-    await getReferenceVoice(segment.voiceIndex, storedVoices),
+    await getReferenceVoice(segment.voiceIndex, storedVoices, signal),
     "prompt.wav",
   );
   throwIfAborted(signal);
@@ -2426,12 +2027,14 @@ async function synthesizeSegment(segment, signal, storedVoices) {
     throw new Error(`音声生成に失敗しました (${response.status})`);
   }
 
-  return activeAudioContext.decodeAudioData(await response.arrayBuffer());
+  const data = await response.arrayBuffer();
+  throwIfAborted(signal);
+  return run.audioContext.decodeAudioData(data);
 }
 
-function beginSegmentSynthesis(segment, signal, storedVoices) {
+function beginSegmentSynthesis(segment, run, storedVoices) {
   const request = { settled: false, promise: null };
-  request.promise = synthesizeSegment(segment, signal, storedVoices)
+  request.promise = synthesizeSegment(segment, run, storedVoices)
     .then((buffer) => ({ buffer, error: null }))
     .catch((error) => ({ buffer: null, error }))
     .finally(() => {
@@ -2440,50 +2043,22 @@ function beginSegmentSynthesis(segment, signal, storedVoices) {
   return request;
 }
 
-async function resolveSegmentSynthesis(request) {
-  const result = await request.promise;
-  if (result.error) throw result.error;
-  return result.buffer;
-}
-
-async function resolveTtsGeneration(request) {
-  ttsIsGeneratingAudio = true;
+async function resolveTtsGeneration(request, run) {
+  const { signal } = run.controller;
+  throwIfAborted(signal);
+  run.waitingForAudio = !request.settled;
+  if (run.waitingForAudio && ttsState !== "paused") setTtsState("generating");
   requestSpectralAnimation();
 
   try {
-    return await resolveSegmentSynthesis(request);
+    const { buffer, error } = await request.promise;
+    throwIfAborted(signal);
+    if (error) throw error;
+    return buffer;
   } finally {
-    ttsIsGeneratingAudio = false;
+    run.waitingForAudio = false;
     requestSpectralAnimation();
   }
-}
-
-function waitForTtsPlayback(signal) {
-  throwIfAborted(signal);
-  if (ttsPlaybackRequested) return Promise.resolve();
-
-  return new Promise((resolve, reject) => {
-    const handleResume = () => {
-      cleanup();
-      resolve();
-    };
-    const handleAbort = () => {
-      cleanup();
-      reject(abortError());
-    };
-    const cleanup = () => {
-      signal.removeEventListener("abort", handleAbort);
-      if (ttsPlaybackResume === handleResume) ttsPlaybackResume = null;
-    };
-
-    ttsPlaybackResume = handleResume;
-    signal.addEventListener("abort", handleAbort, { once: true });
-  });
-}
-
-function allowTtsPlayback() {
-  ttsPlaybackRequested = true;
-  ttsPlaybackResume?.();
 }
 
 function scheduleAudioGainEnvelope(gainNode, startTime, endTime) {
@@ -2560,26 +2135,6 @@ async function stopAudioSourceWithFade(
   }
 }
 
-function stopActiveAudioSourceWithFade(source) {
-  if (!source || activeAudioSource !== source) return Promise.resolve();
-
-  if (!activeAudioStopPromise) {
-    activeAudioStopPromise = stopAudioSourceWithFade(
-      source,
-      activeAudioContext,
-      activeAudioGain,
-      activeAudioEndTime,
-    );
-  }
-
-  return activeAudioStopPromise;
-}
-
-async function skipCurrentTtsSegment() {
-  if (ttsState !== "playing" || !activeAudioSource) return;
-  await stopActiveAudioSourceWithFade(activeAudioSource);
-}
-
 function getTtsOutputDrainSeconds(audioContext) {
   const baseLatency = Number.isFinite(audioContext?.baseLatency)
     ? Math.max(0, audioContext.baseLatency)
@@ -2619,58 +2174,48 @@ async function waitForTtsOutputDrain(audioContext, signal) {
   });
 }
 
-async function suspendActiveAudioWithFade() {
-  const audioContext = activeAudioContext;
-  const gainNode = activeAudioGain;
-  const endTime = activeAudioEndTime;
-
+async function suspendActiveAudioWithFade(run) {
+  const { audioContext, gainNode, endTime } = run;
   await fadeAudioToSilence(audioContext, gainNode, endTime);
-
-  if (
-    activeAudioContext === audioContext &&
-    audioContext?.state === "running"
-  ) {
+  if (ttsRun === run && audioContext.state === "running") {
     await audioContext.suspend();
   }
 }
 
-async function resumeActiveAudioWithFade() {
-  const audioContext = activeAudioContext;
-  const source = activeAudioSource;
-  const gainNode = activeAudioGain;
-  const endTime = activeAudioEndTime;
+async function resumeTtsPlayback(run) {
+  await run.suspension;
+  if (ttsRun !== run || ttsState !== "paused") return;
 
-  if (!audioContext || audioContext.state === "closed") return;
-
-  if (audioContext.state === "suspended") {
+  const { audioContext } = run;
+  // 段落の境目で音源がなくなっても、次の再生を許可する前に出力を再開する。
+  if (audioContext?.state === "suspended") {
     await audioContext.resume();
   }
+  if (ttsRun !== run || ttsState !== "paused") return;
 
-  if (
-    activeAudioContext === audioContext &&
-    activeAudioSource === source &&
-    source &&
-    gainNode &&
-    Number.isFinite(endTime)
-  ) {
-    scheduleAudioGainEnvelope(gainNode, audioContext.currentTime, endTime);
+  if (run.source) {
+    scheduleAudioGainEnvelope(run.gainNode, audioContext.currentTime, run.endTime);
   }
+  setTtsState(run.source ? "playing" : "generating");
+  run.resumePlayback?.();
 }
 
-async function playAudioBuffer(audioBuffer, signal) {
-  const audioContext = activeAudioContext;
-  const gainNode = activeAudioGain;
+async function playAudioBuffer(audioBuffer, run) {
+  const { audioContext, gainNode } = run;
+  const { signal } = run.controller;
   const source = audioContext.createBufferSource();
   const startTime = audioContext.currentTime;
   const endTime = startTime + audioBuffer.duration;
 
-  activeAudioStopPromise = null;
-  activeAudioSource = source;
-  activeAudioEndTime = endTime;
+  let stopping = null;
+  run.stopSegment = () => {
+    stopping ??= stopAudioSourceWithFade(source, audioContext, gainNode, endTime);
+    return stopping;
+  };
+  run.source = source;
+  run.endTime = endTime;
   source.buffer = audioBuffer;
-  source.connect(
-    gainNode || activeAudioAnalyser || audioContext.destination,
-  );
+  source.connect(gainNode);
   scheduleAudioGainEnvelope(gainNode, startTime, endTime);
 
   try {
@@ -2681,8 +2226,7 @@ async function playAudioBuffer(audioBuffer, signal) {
       };
       const handleAbort = () => {
         source.removeEventListener("ended", handleEnded);
-        void stopActiveAudioSourceWithFade(source)
-          .finally(() => reject(abortError()));
+        run.stopSegment().then(() => reject(abortError()), reject);
       };
 
       source.addEventListener("ended", handleEnded, { once: true });
@@ -2691,15 +2235,12 @@ async function playAudioBuffer(audioBuffer, signal) {
     });
   } finally {
     source.disconnect();
-    if (activeAudioSource === source) {
-      activeAudioSource = null;
-      activeAudioEndTime = null;
-      activeAudioStopPromise = null;
-    }
+    run.source = null;
+    run.stopSegment = null;
   }
 }
 
-function setTtsState(nextState, progress = ttsProgress) {
+function setTtsState(nextState) {
   const wasGenerating = ttsState === "generating";
   const wasPlaying = ttsState === "playing";
 
@@ -2716,7 +2257,6 @@ function setTtsState(nextState, progress = ttsProgress) {
   }
 
   ttsState = nextState;
-  ttsProgress = progress;
   ttsButton.classList.toggle("is-generating", nextState === "generating");
   ttsButton.classList.toggle("is-playing", nextState === "playing");
   ttsButton.classList.toggle("is-busy", nextState === "generating");
@@ -2743,7 +2283,8 @@ function setTtsState(nextState, progress = ttsProgress) {
   }
 }
 
-async function synthesize(segments, signal) {
+async function synthesize({ segments, signal }) {
+  const run = ttsRun;
   if (segments.length === 0) {
     throw new Error("読み上げるテキストがありません");
   }
@@ -2754,40 +2295,16 @@ async function synthesize(segments, signal) {
     throw new Error("このブラウザは音声再生に対応していません");
   }
 
-  const storedVoices = await loadVoiceBlobs();
+  const storedVoices = await loadVoiceRecord(VOICE_RECORD_KEY);
   throwIfAborted(signal);
-
-  const previousAudioContext = activeAudioContext;
-  const previousAudioSource = activeAudioSource;
-  const previousAudioGain = activeAudioGain;
-  const previousAudioAnalyser = activeAudioAnalyser;
-
-  if (previousAudioSource) {
-    await stopAudioSourceWithFade(
-      previousAudioSource,
-      previousAudioContext,
-      previousAudioGain,
-      activeAudioEndTime,
-    );
-    previousAudioSource.disconnect();
-  }
-
-  previousAudioGain?.disconnect();
-  previousAudioAnalyser?.disconnect();
-
-  if (previousAudioContext && previousAudioContext.state !== "closed") {
-    await previousAudioContext.close();
-  }
 
   const audioContext = new AudioContextClass();
   const gainNode = audioContext.createGain();
   const analyser = audioContext.createAnalyser();
 
-  activeAudioContext = audioContext;
-  activeAudioSource = null;
-  activeAudioGain = gainNode;
-  activeAudioAnalyser = analyser;
-  activeAudioEndTime = null;
+  run.audioContext = audioContext;
+  run.gainNode = gainNode;
+  run.analyser = analyser;
   analyser.fftSize = 512;
   analyser.smoothingTimeConstant = 0.88;
   analyser.minDecibels = SPECTRAL_MIN_DECIBELS;
@@ -2799,90 +2316,70 @@ async function synthesize(segments, signal) {
   spectralEnergy = 0;
   spectralSmoothedLevels.fill(0);
   spectralDisplayedLevels.fill(0);
-  await audioContext.resume();
-  let didCompletePlayback = false;
 
   try {
-    const firstProgress = `1/${segments.length}`;
-    setTtsState("generating", firstProgress);
-    let audioBuffer = await resolveTtsGeneration(
-      beginSegmentSynthesis(segments[0], signal, storedVoices),
-    );
+    await audioContext.resume();
+    throwIfAborted(signal);
+
+    let request = beginSegmentSynthesis(segments[0], run, storedVoices);
 
     for (let index = 0; index < segments.length; index += 1) {
+      const audioBuffer = await resolveTtsGeneration(request, run);
       throwIfAborted(signal);
-      const progress = `${index + 1}/${segments.length}`;
-      const nextIndex = index + 1;
-      const nextRequest =
-        nextIndex < segments.length
-          ? beginSegmentSynthesis(segments[nextIndex], signal, storedVoices)
-          : null;
+      if (index + 1 < segments.length) {
+        request = beginSegmentSynthesis(segments[index + 1], run, storedVoices);
+      }
 
-      await waitForTtsPlayback(signal);
-      throwIfAborted(signal);
-      setTtsState("playing", progress);
+      while (ttsState === "paused") {
+        await new Promise((resolve) => {
+          run.resumePlayback = resolve;
+        });
+        run.resumePlayback = null;
+        throwIfAborted(signal);
+      }
+      setTtsState("playing");
       setActiveTtsSegment(
         segments[index].previewIndex,
         segments[index].isSelection === true,
       );
-      await playAudioBuffer(audioBuffer, signal);
+      await playAudioBuffer(audioBuffer, run);
+      throwIfAborted(signal);
       setActiveTtsSegment(null);
-
-      if (nextRequest) {
-        const nextProgress = `${nextIndex + 1}/${segments.length}`;
-
-        if (!nextRequest.settled) {
-          setTtsState("generating", nextProgress);
-        }
-
-        audioBuffer = await resolveTtsGeneration(nextRequest);
-      }
     }
 
-    didCompletePlayback = true;
+    await waitForTtsOutputDrain(audioContext, signal);
   } finally {
-    setActiveTtsSegment(null);
-
-    if (didCompletePlayback) {
-      await waitForTtsOutputDrain(audioContext, signal);
-    }
-
-    if (activeAudioContext === audioContext && activeAudioSource) {
-      activeAudioSource.disconnect();
-      activeAudioSource = null;
-    }
-
     gainNode.disconnect();
     analyser.disconnect();
-
     if (audioContext.state !== "closed") {
       await audioContext.close();
     }
-
-    if (activeAudioContext === audioContext) {
-      activeAudioContext = null;
-      activeAudioGain = null;
-      activeAudioAnalyser = null;
-      activeAudioEndTime = null;
-      spectralFrequencyData = null;
-      spectralBarDescriptors = [];
-    }
-    requestSpectralAnimation();
   }
 }
 
-function cancelTtsForEdit() {
-  if (ttsState === "idle") return;
-
-  ttsRunId += 1;
-  ttsAbortController?.abort();
-  ttsAbortController = null;
-  ttsPlaybackRequested = true;
-  window.clearTimeout(ttsStatusResetTimer);
-  requestSpectralAnimation();
-  documentState.classList.remove("is-speaking", "has-error");
+function finishTtsRun() {
+  ttsRun = null;
+  spectralFrequencyData = null;
+  spectralBarDescriptors = [];
+  setActiveTtsSegment(null);
+  documentState.classList.remove("is-speaking");
   input.classList.remove("is-tts-selection-active");
-  setTtsState("idle", "");
+  setTtsState("idle");
+}
+
+function cancelTtsRun() {
+  if (!ttsRun) return;
+  ttsRun.controller.abort();
+  ttsRun.resumePlayback?.();
+  finishTtsRun();
+}
+
+function handleTtsError(run, error) {
+  if (run !== ttsRun) return;
+  cancelTtsRun();
+  if (error.name === "AbortError") return;
+  console.error(error);
+  showTemporaryError();
 }
 
 function updateCount() {
@@ -2903,9 +2400,10 @@ function removeTtsTooltip() {
 }
 
 function updateTtsTooltip(names) {
-  const normalizedNames = getEffectiveVoiceNames(Array.isArray(names)
-    ? names.filter((name) => typeof name === "string" && name.length > 0)
-    : []);
+  const normalizedNames = names.length <= 2 ? names : [
+    selectStoredReferenceVoice(NORMAL_VOICE_INDEX, names),
+    selectStoredReferenceVoice(QUOTE_VOICE_INDEX, names),
+  ];
 
   removeTtsTooltip();
   if (normalizedNames.length === 0) return;
@@ -3007,7 +2505,7 @@ function updateTtsTooltip(names) {
 
 function updateVoiceResetButtonState() {
   const isHidden = voiceResetButton.classList.contains("is-hidden");
-  voiceResetButton.disabled = isHidden || isVoiceSaving;
+  voiceResetButton.disabled = isHidden || pendingVoiceSaves > 0;
 }
 
 function setVoiceResetButtonVisible(visible) {
@@ -3020,46 +2518,60 @@ function setVoiceResetButtonVisible(visible) {
 
 async function initializeVoiceResetButton() {
   const revision = voiceResetButtonRevision;
-  const [blobs, names] = await Promise.all([loadVoiceBlobs(), loadVoiceNames()]);
+  const [blobs, names] = await Promise.all([
+    loadVoiceRecord(VOICE_RECORD_KEY),
+    loadVoiceRecord(VOICE_NAME_RECORD_KEY),
+  ]);
   if (revision !== voiceResetButtonRevision) return;
-  setVoiceResetButtonVisible(Boolean(blobs?.length));
+  setVoiceResetButtonVisible(blobs.length > 0);
   updateTtsTooltip(names);
 }
 
-function updateSavingState() {
-  documentState.classList.toggle(
-    "is-saving",
-    isLocalStorageSaving || isVoiceSaving,
-  );
+function updateDocumentState() {
+  const saving = saveTimer !== null || pendingVoiceSaves > 0;
+  const hasError = noteSaveFailed || voiceSaveFailed || temporaryErrorTimer !== null;
+  documentState.classList.toggle("is-saving", saving);
+  documentState.classList.toggle("has-error", hasError);
   updateVoiceResetButtonState();
 }
 
-function saveNote() {
-  try {
-    localStorage.setItem(STORAGE_KEY, input.value);
-    documentState.classList.remove("has-error");
-  } catch {
-    documentState.classList.add("has-error");
-  } finally {
-    isLocalStorageSaving = false;
-    updateSavingState();
-  }
+function showTemporaryError() {
+  window.clearTimeout(temporaryErrorTimer);
+  temporaryErrorTimer = window.setTimeout(() => {
+    temporaryErrorTimer = null;
+    updateDocumentState();
+  }, 2600);
+  updateDocumentState();
 }
 
-function saveNoteSilently() {
+function saveNote() {
+  // 未編集のタブは、非表示や終了時にも保存済みの本文を書き戻さない。
+  if (input.value === savedNote) return;
   try {
     localStorage.setItem(STORAGE_KEY, input.value);
+    savedNote = input.value;
+    noteSaveFailed = false;
+    // 非表示時の即時保存に失敗した場合は、予約済みの自動保存を残す。
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
   } catch {
-    // 保存不可の表示は通常の自動保存処理に任せます。
+    noteSaveFailed = true;
   }
+  updateDocumentState();
 }
 
 function queueSave() {
   window.clearTimeout(saveTimer);
-  documentState.classList.remove("has-error");
-  isLocalStorageSaving = true;
-  updateSavingState();
-  saveTimer = window.setTimeout(saveNote, 500);
+  if (input.value === savedNote) {
+    saveTimer = null;
+    noteSaveFailed = false;
+  } else {
+    saveTimer = window.setTimeout(() => {
+      saveTimer = null;
+      saveNote();
+    }, 500);
+  }
+  updateDocumentState();
 }
 
 function initializePreviewImages() {
@@ -3079,12 +2591,12 @@ function initializePreviewImages() {
 }
 
 function renderPreview() {
-  const markdown = input.value.trim();
+  const markdown = input.value;
   if (markdown === renderedPreviewSource) return false;
 
-  previewPane.innerHTML = markdown
-    ? renderMarkdown(markdown)
-    : "";
+  // 編集時に一度だけ解析し、プレビューと選択読み上げで原文の文字位置を共有する。
+  markdownEvents = parseMarkdown(markdown);
+  previewPane.replaceChildren(renderMarkdown(markdownEvents));
   initializePreviewImages();
   renderedPreviewSource = markdown;
   setActiveTtsSegment(activeTtsSegmentIndex);
@@ -3103,7 +2615,7 @@ function setPreview(nextState) {
   (nextState ? previewPane : input).focus({ preventScroll: true });
 
   if (nextState && activeTtsSegmentIndex !== null) {
-    scrollPreviewToTtsSegment(previewPane.children[activeTtsSegmentIndex]);
+    scrollPreviewToTtsSegment(previewPane.querySelector(".is-tts-active"));
   }
 }
 
@@ -3123,47 +2635,22 @@ function isReferenceVoiceFile(file) {
     /\.wav$/i.test(file.name);
 }
 
-async function setDroppedReferenceVoices(files) {
-  const blobs = files.map((file) => new Blob([file], {
-    type: file.type || "audio/wav",
-  }));
-  const names = files.map((file) => file.name);
-  documentState.classList.remove("has-error");
-  isVoiceSaving = true;
-  updateSavingState();
+async function updateReferenceVoices(files) {
+  cancelTtsRun();
+  pendingVoiceSaves += 1;
+  updateDocumentState();
 
   try {
-    await saveVoiceBlobs(blobs, names);
-    referenceVoiceCache.clear();
-    setVoiceResetButtonVisible(true);
-    updateTtsTooltip(names);
+    await storeVoices(files);
+    voiceSaveFailed = false;
+    setVoiceResetButtonVisible(files.length > 0);
+    updateTtsTooltip(files.map(file => file.name));
   } catch (error) {
-    documentState.classList.add("has-error");
-    throw error;
-  } finally {
-    isVoiceSaving = false;
-    updateSavingState();
-  }
-}
-
-async function resetReferenceVoices() {
-  if (isVoiceSaving) return;
-
-  cancelTtsForEdit();
-  documentState.classList.remove("has-error");
-  isVoiceSaving = true;
-  updateSavingState();
-
-  try {
-    await deleteStoredVoiceBlobs();
-    setVoiceResetButtonVisible(false);
-    updateTtsTooltip([]);
-  } catch (error) {
-    documentState.classList.add("has-error");
+    voiceSaveFailed = true;
     console.error(error);
   } finally {
-    isVoiceSaving = false;
-    updateSavingState();
+    pendingVoiceSaves -= 1;
+    updateDocumentState();
   }
 }
 
@@ -3226,20 +2713,12 @@ dropFrame.addEventListener("drop", async (event) => {
     const textFiles = files.filter(isTextFile);
 
     if (referenceVoiceFiles.length === 0 && textFiles.length === 0) {
-      documentState.classList.add("has-error");
-      window.setTimeout(() => {
-        documentState.classList.remove("has-error");
-      }, 2600);
+      showTemporaryError();
       return;
     }
 
     if (referenceVoiceFiles.length > 0) {
-      cancelTtsForEdit();
-      try {
-        await setDroppedReferenceVoices(referenceVoiceFiles);
-      } catch {
-        if (textFiles.length === 0) return;
-      }
+      await updateReferenceVoices(referenceVoiceFiles);
     }
 
     if (textFiles.length === 0) return;
@@ -3248,7 +2727,7 @@ dropFrame.addEventListener("drop", async (event) => {
       const fileContents = await Promise.all(textFiles.map((file) => file.text()));
       appendDroppedText(fileContents.filter(Boolean).join("\n\n"));
     } catch {
-      documentState.classList.add("has-error");
+      showTemporaryError();
     }
     return;
   }
@@ -3260,7 +2739,7 @@ document.addEventListener("dragend", resetFileDragState);
 window.addEventListener("blur", resetFileDragState);
 
 input.addEventListener("input", () => {
-  cancelTtsForEdit();
+  cancelTtsRun();
   updateCount();
   queueSave();
   renderPreview();
@@ -3278,7 +2757,7 @@ input.addEventListener("keydown", (event) => {
 
 editButton.addEventListener("click", () => setPreview(false));
 previewButton.addEventListener("click", () => setPreview(true));
-voiceResetButton.addEventListener("click", resetReferenceVoices);
+voiceResetButton.addEventListener("click", () => updateReferenceVoices([]));
 
 document.addEventListener("keydown", (event) => {
   if (
@@ -3300,38 +2779,41 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-window.addEventListener("beforeunload", saveNoteSilently);
+window.addEventListener("beforeunload", saveNote);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") saveNoteSilently();
+  if (document.visibilityState === "hidden") saveNote();
 });
 
-async function runTtsFromStart(selectedTtsSelection = null) {
-  if (!ttsHandler) return;
-  const segments = selectedTtsSelection?.segments ?? markdownToSpeechSegments(input.value);
-  if (selectedTtsSelection && segments.length === 0) return;
-  const runId = ++ttsRunId;
-  const abortController = new AbortController();
+async function startTtsRun(position) {
+  const segments = speechSegmentsForPosition(position);
+  if (!segments.length) return;
 
-  if (selectedTtsSelection?.source === "preview") {
+  cancelTtsRun();
+  const { preview, range, start, end } = position;
+  const isSelection = preview ? Boolean(range) : start !== end;
+  for (const segment of segments) segment.isSelection = isSelection;
+
+  const run = {
+    controller: new AbortController(),
+    position,
+    suspension: null,
+    resuming: false,
+    resumePlayback: null,
+    waitingForAudio: false,
+  };
+
+  if (range) {
     const selection = window.getSelection();
     selection?.removeAllRanges();
-    selection?.addRange(selectedTtsSelection.range.cloneRange());
-  } else if (selectedTtsSelection?.source === "editor") {
-    input.classList.toggle(
-      "is-tts-selection-active",
-      selectedTtsSelection.isSelection,
-    );
-    if (selectedTtsSelection.isSelection) {
-      input.focus({ preventScroll: true });
-      input.setSelectionRange(selectedTtsSelection.start, selectedTtsSelection.end);
-    }
+    selection?.addRange(range.cloneRange());
+  } else if (isSelection) {
+    input.classList.add("is-tts-selection-active");
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(start, end);
   }
 
-  ttsAbortController = abortController;
-  ttsPlaybackRequested = true;
-  ttsPlaybackResume = null;
-  window.clearTimeout(ttsStatusResetTimer);
-  setTtsState("generating", "");
+  ttsRun = run;
+  setTtsState("generating");
   documentState.classList.add("is-speaking");
 
   try {
@@ -3339,145 +2821,72 @@ async function runTtsFromStart(selectedTtsSelection = null) {
       markdown: input.value,
       text: segments.map((segment) => segment.text).join("\n"),
       segments,
-      signal: abortController.signal,
+      signal: run.controller.signal,
     });
   } catch (error) {
-    if (error.name === "AbortError" || runId !== ttsRunId) return;
-    console.error(error);
-    documentState.classList.add("has-error");
-  } finally {
-    if (runId !== ttsRunId) return;
-
-    ttsAbortController = null;
-    ttsPlaybackRequested = true;
-    ttsPlaybackResume = null;
-    setTtsState("idle", "");
-    documentState.classList.remove("is-speaking");
-    input.classList.remove("is-tts-selection-active");
-
-    ttsStatusResetTimer = window.setTimeout(() => {
-      documentState.classList.remove("has-error");
-    }, 2600);
+    handleTtsError(run, error);
   }
+  if (run === ttsRun) finishTtsRun();
 }
 
-function startTtsRun(selectedTtsSelection) {
-  currentTtsSelection = selectedTtsSelection;
-  const runPromise = runTtsFromStart(selectedTtsSelection);
-  ttsRunPromise = runPromise;
-
-  const clearRun = () => {
-    if (ttsRunPromise !== runPromise) return;
-    ttsRunPromise = null;
-    currentTtsSelection = null;
-  };
-
-  runPromise.then(clearRun, clearRun);
-  return runPromise;
-}
-
-let pointerTtsSelection = null;
-let pointerSelectionCapturedAt = 0;
-
-document.addEventListener("pointerdown", (event) => {
-  if (ttsButton.contains(event.target)) return;
-
-  pointerTtsSelection = null;
-  pointerSelectionCapturedAt = 0;
-}, true);
-
-ttsButton.addEventListener("pointerdown", (event) => {
-  pointerTtsSelection = getCurrentTtsSelection();
-  if (
-    pointerTtsSelection?.source === "editor" &&
-    pointerTtsSelection.isSelection &&
-    pointerTtsSelection.inputWasFocused
-  ) {
-    event.preventDefault();
-  }
-  pointerSelectionCapturedAt = performance.now();
-});
-
-ttsButton.addEventListener("pointercancel", () => {
-  pointerTtsSelection = null;
-  pointerSelectionCapturedAt = 0;
-});
-
-ttsButton.addEventListener("click", async () => {
-  if (!ttsHandler) return;
-
-  const hasRecentPointerSelection =
-    pointerSelectionCapturedAt > 0 &&
-    performance.now() - pointerSelectionCapturedAt < 1500;
-  const selectedTtsSelection = hasRecentPointerSelection
-    ? pointerTtsSelection
-    : getCurrentTtsSelection();
-  pointerTtsSelection = null;
-  pointerSelectionCapturedAt = 0;
-
-  if (ttsState === "generating") {
-    ttsPlaybackRequested = false;
+async function toggleTts(position) {
+  const run = ttsRun;
+  if (ttsState === "generating" || ttsState === "playing") {
     setTtsState("paused");
-    return;
-  }
-
-  if (ttsState === "playing") {
-    ttsPlaybackRequested = false;
-    await suspendActiveAudioWithFade();
-    if (ttsState === "playing") {
-      setTtsState("paused");
+    if (run.source) {
+      run.suspension = suspendActiveAudioWithFade(run)
+        .catch((error) => handleTtsError(run, error));
     }
     return;
   }
 
-  if (ttsState === "paused") {
-    if (
-      selectedTtsSelection &&
-      !sameTtsSelection(currentTtsSelection, selectedTtsSelection)
-    ) {
-      const previousRun = ttsRunPromise;
-      cancelTtsForEdit();
-      if (previousRun) await previousRun;
-      await startTtsRun(selectedTtsSelection);
+  if (ttsState === "paused" && !hasNewTtsPosition(run.position, position)) {
+    if (run.resuming) return;
+    run.resuming = true;
+    await resumeTtsPlayback(run).catch((error) => handleTtsError(run, error));
+    run.resuming = false;
+    return;
+  }
+
+  await startTtsRun(position);
+}
+
+for (const button of [ttsButton, spectralControl]) {
+  let pointerPosition = null;
+  button.addEventListener("pointerdown", (event) => {
+    // ボタンにフォーカスが移る前に選択位置を取得する。
+    pointerPosition = getTtsPosition();
+    if (document.activeElement === input && pointerPosition.start !== pointerPosition.end) {
+      event.preventDefault();
+    }
+  });
+  button.addEventListener("pointercancel", () => {
+    pointerPosition = null;
+  });
+  button.addEventListener("click", (event) => {
+    const position = event.detail && pointerPosition ? pointerPosition : getTtsPosition();
+    pointerPosition = null;
+    if (!ttsHandler) return;
+    if (button === spectralControl && ttsState === "playing") {
+      void ttsRun.stopSegment?.();
       return;
     }
-
-    allowTtsPlayback();
-
-    if (activeAudioSource) {
-      await resumeActiveAudioWithFade();
-      setTtsState("playing");
-    } else if (ttsIsGeneratingAudio) {
-      setTtsState("generating");
-    }
-    return;
-  }
-
-  await startTtsRun(selectedTtsSelection);
-});
-
-spectralControl.addEventListener("click", () => {
-  if (!ttsHandler) return;
-
-  if (ttsState === "playing") {
-    void skipCurrentTtsSegment();
-    return;
-  }
-
-  ttsButton.click();
-});
+    void toggleTts(position);
+  });
+}
 
 // 将来のTTS APIは window.notebook.connectTTS(handler) で接続できます。
 window.notebook = {
   getMarkdown: () => input.value,
   connectTTS(handler) {
     if (typeof handler !== "function") return;
+    cancelTtsRun();
     ttsHandler = handler;
-    setTtsState("idle", "");
+    setTtsState("idle");
   },
 };
 
-window.notebook.connectTTS(({ segments, signal }) => synthesize(segments, signal));
+window.notebook.connectTTS(synthesize);
 
 resizeSpectralCanvas();
 window.addEventListener("resize", resizeSpectralCanvas);
@@ -3487,24 +2896,91 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.(
 );
 
 window.addEventListener("pagehide", () => {
-  ttsAbortController?.abort();
-  if (activeAudioSource) activeAudioSource.stop();
-  activeAudioGain?.disconnect();
-  if (activeAudioContext && activeAudioContext.state !== "closed") activeAudioContext.close();
+  const context = ttsRun?.audioContext;
+  cancelTtsRun();
+  if (context && context.state !== "closed") context.close();
   if (spectralAnimationFrame !== null) window.cancelAnimationFrame(spectralAnimationFrame);
+  spectralAnimationFrame = null;
+  spectralLastTimestamp = null;
 });
 
-let savedNote = null;
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) resizeSpectralCanvas();
+});
+
 try {
-  savedNote = localStorage.getItem(STORAGE_KEY);
+  input.value = localStorage.getItem(STORAGE_KEY) ?? sampleNote;
 } catch {
-  documentState.classList.add("has-error");
+  input.value = sampleNote;
+  noteSaveFailed = true;
+  updateDocumentState();
 }
 
-input.value = savedNote === null ? sampleNote : savedNote;
+let savedNote = input.value;
 renderPreview();
 updateCount();
 initializeVoiceResetButton();
+
+// 下のブロックは npm run embed で更新します。
+// BEGIN embedded Markdown
+/*
+The Markdown parser and renderer include adapted portions of the following
+modules from https://github.com/micromark/micromark and the browser version
+of https://github.com/wooorm/decode-named-character-reference.
+
+micromark 4.0.3
+micromark-core-commonmark 2.0.4
+micromark-factory-destination 2.0.1
+micromark-factory-label 2.0.1
+micromark-factory-space 2.1.0
+micromark-factory-title 2.0.1
+micromark-factory-whitespace 2.0.1
+micromark-util-character 2.1.1
+micromark-util-chunked 2.0.1
+micromark-util-classify-character 2.0.1
+micromark-util-decode-numeric-character-reference 2.0.2
+micromark-util-edit-map 1.0.0
+micromark-util-encode 2.0.1
+micromark-util-normalize-identifier 2.0.1
+micromark-util-resolve-all 2.0.1
+micromark-util-sanitize-uri 2.0.1
+micromark-util-subtokenize 2.1.0
+decode-named-character-reference 1.3.0
+
+(The MIT License)
+
+Copyright (c) Titus Wormer <tituswormer@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+function embeddedMarkdown() {
+  var markdown=(function(e){Object.defineProperty(e,Symbol.toStringTag,{value:`Module`});var t=p(/[A-Za-z]/),n=p(/[\dA-Za-z]/),r=p(/[#-'*+\--9=?A-Z^-~]/);function i(e){return e!==null&&(e<32||e===127)}var a=p(/\d/),o=p(/[\dA-Fa-f]/),s=p(/[!-/:-@[-`{-~]/);function c(e){return e!==null&&e<-2}function l(e){return e!==null&&(e<0||e===32)}function u(e){return e===-2||e===-1||e===32}var d=p(/\p{P}|\p{S}/u),f=p(/\s/);function p(e){return t;function t(t){return t!==null&&t>-1&&e.test(String.fromCharCode(t))}}function m(e){if(e===null||l(e)||f(e))return 1;if(d(e))return 2}function h(e){return e.replace(/[\t\n\r ]+/g,` `).replace(/^ | $/g,``).toLowerCase().toUpperCase()}var g;function _(e){if(!/^[a-zA-Z0-9]+$/.test(e))return!1;g??=document.createElement(`i`);let t=`&`+e+`;`;g.innerHTML=t;let n=g.textContent;return n.endsWith(`;`)&&e!==`semi`?!1:n}function v(e,t){let n=Number.parseInt(e,t);return n<9||n===11||n>13&&n<32||n>126&&n<160||n>=55296&&n<=57343||n>=64976&&n<=65007||(n&65535)>=65534||n>1114111?`�`:String.fromCodePoint(n)}function y(e,t,n,r){let i=e.length,a=0,o;if(t=t<0?-t>i?0:i+t:t>i?i:t,n=n>0?n:0,r.length<1e4)o=Array.from(r),o.unshift(t,n),e.splice(...o);else for(n&&e.splice(t,n);a<r.length;)o=r.slice(a,a+1e4),o.unshift(t,0),e.splice(...o),a+=1e4,t+=1e4}function b(e,t){return e.length>0?(y(e,e.length,0,t),e):t}function x(e,t,n){let r=[];for(let{resolveAll:i}of e)i&&!r.includes(i)&&(t=i(t,n),r.push(i));return t}var S=class{constructor(){this.index=new Map,this.map=[]}add(e,t,n){if(t===0&&n.length===0)return;let r=this.index.get(e);if(r)r[1]+=t,r[2].push(...n);else{let r=[e,t,n];this.map.push(r),this.index.set(e,r)}}consume(e){if(this.map.sort(function(e,t){return e[0]-t[0]}),this.map.length===0)return;let t=this.map.length,n=[];for(;t>0;)--t,n.push(e.slice(this.map[t][0]+this.map[t][1]),this.map[t][2]),e.length=this.map[t][0];n.push(e.slice()),e.length=0;let r=n.pop();for(;r;){for(let t of r)e.push(t);r=n.pop()}this.map.length=0,this.index.clear()}},C=class{constructor(e){this.left=[...e],this.right=[]}get(e){if(e<0||e>=this.left.length+this.right.length)throw RangeError(`Cannot access index `+e+` in a splice buffer of size `+this.length);return e<this.left.length?this.left[e]:this.right[this.right.length-e+this.left.length-1]}get length(){return this.left.length+this.right.length}slice(e,t){let n=t??1/0;return n<this.left.length?this.left.slice(e,n):e>this.left.length?this.right.slice(this.right.length-n+this.left.length,this.right.length-e+this.left.length).reverse():this.left.slice(e).concat(this.right.slice(this.right.length-n+this.left.length).reverse())}splice(e,t,n){this.setCursor(e),this.right.length-=t,w(this.left,n)}setCursor(e){if(e!==this.left.length)if(e<this.left.length){let t=this.left.splice(e,1/0);w(this.right,t.reverse())}else{let t=this.right.splice(this.left.length+this.right.length-e,1/0);w(this.left,t.reverse())}}};function w(e,t){let n=0;if(t.length<1e4)e.push(...t);else for(;n<t.length;)e.push(...t.slice(n,n+1e4)),n+=1e4}function T(e){let t={},n=-1,r,i,a,o,s,c,l=new C(e);for(;++n<l.length;){for(;n in t;)n=t[n];if(r=l.get(n),r[0]===`enter`)r[1].contentType&&(Object.assign(t,E(l,n)),n=t[n],c=!0);else if(r[1]._container){for(a=n,i=void 0;a--;)if(o=l.get(a),o[1].type===`lineEnding`||o[1].type===`lineEndingBlank`)o[0]===`enter`&&(i&&(l.get(i)[1].type=`lineEndingBlank`),o[1].type=`lineEnding`,i=a);else if(!(o[1].type===`linePrefix`||o[1].type===`listItemIndent`))break;i&&(r[1].end={...l.get(i)[1].start},s=l.slice(i,n),s.unshift(r),l.splice(i,n-i+1,s))}}return y(e,0,1/0,l.slice(0)),!c}function E(e,t){let n=e.get(t)[1],r=e.get(t)[2],i=t-1,a=[],o=n._tokenizer;o||=r.parser[n.contentType](n.start);let s=o.events,c=[],l={},u,d,f=-1,p=n,m=0,h=0,g=[h];for(;p;){for(i++;e.get(i)[1]!==p;)i++;a.push(i),p._tokenizer||(u=r.sliceStream(p),p.next||u.push(null),d&&o.defineSkip(p.start),o.write(u)),d=p,p=p.next}for(p=n;++f<s.length;){let[e,t]=s[f];e===`exit`&&s[f-1][0]===`enter`&&t.type===s[f-1][1].type&&t.start.line!==t.end.line&&(h=f+1,g.push(h),p._tokenizer=void 0,p.previous=void 0,p=p.next)}for(o.events=[],p?(p._tokenizer=void 0,p.previous=void 0):g.pop(),f=g.length;f--;){let t=s.slice(g[f],g[f+1]),n=a.pop();c.push([n,n+t.length-1]),e.splice(n,2,t)}for(c.reverse(),f=-1;++f<c.length;)l[m+c[f][0]]=m+c[f][1],m+=c[f][1]-c[f][0]-1;return l}function D(e,t,n,r){let i=r?r-1:1/0,a=0;return o;function o(r){return u(r)?(e.enter(n),s(r)):t(r)}function s(r){return u(r)&&a++<i?(e.consume(r),s):(e.exit(n),t(r))}}function O(e,t,n,r,i,a){let o=0;return s;function s(t){return a>0&&u(t)?(e.enter(r),c(t)):l(t)}function c(t){return u(t)&&o<a?(e.consume(t),o++,c):(e.exit(r),l(t))}function l(e){return o>=i?t(e):n(e)}}function k(e,t){let n;return r;function r(i){return c(i)?(e.enter(`lineEnding`),e.consume(i),e.exit(`lineEnding`),n=!0,r):u(i)?D(e,r,n?`linePrefix`:`lineSuffix`)(i):t(i)}}function A(e,t,n,r,i,a){let o=0,s;return l;function l(t){return e.enter(r),e.enter(i),e.consume(t),e.exit(i),e.enter(a),d}function d(l){return o>999||l===null||l===91||l===93&&!s?n(l):l===93?(e.exit(a),e.enter(i),e.consume(l),e.exit(i),e.exit(r),t):c(l)?(e.enter(`lineEnding`),e.consume(l),e.exit(`lineEnding`),d):(e.enter(`chunkString`,{contentType:`string`}),f(l))}function f(t){return t===null||t===91||t===93||c(t)||o++>999?(e.exit(`chunkString`),d(t)):(e.consume(t),s||=!u(t),t===92?p:f)}function p(t){return t===91||t===92||t===93?(e.consume(t),o++,f):f(t)}}function j(e,t,n,r,a,o,s,u,d){let f=d||1/0,p=0;return m;function m(t){return t===60?(e.enter(r),e.enter(a),e.enter(o),e.consume(t),e.exit(o),h):t===null||t===32||t===41||i(t)?n(t):(e.enter(r),e.enter(s),e.enter(u),e.enter(`chunkString`,{contentType:`string`}),v(t))}function h(n){return n===62?(e.enter(o),e.consume(n),e.exit(o),e.exit(a),e.exit(r),t):(e.enter(u),e.enter(`chunkString`,{contentType:`string`}),g(n))}function g(t){return t===62?(e.exit(`chunkString`),e.exit(u),h(t)):t===null||t===60||c(t)?n(t):(e.consume(t),t===92?_:g)}function _(t){return t===60||t===62||t===92?(e.consume(t),g):g(t)}function v(a){return!p&&(a===null||a===41||l(a))?(e.exit(`chunkString`),e.exit(u),e.exit(s),e.exit(r),t(a)):p<f&&a===40?(e.consume(a),p++,v):a===41?(e.consume(a),p--,v):a===null||a===32||a===40||i(a)?n(a):(e.consume(a),a===92?y:v)}function y(t){return t===40||t===41||t===92?(e.consume(t),v):v(t)}}function M(e,t,n,r,i,a){let o;return s;function s(t){return t===34||t===39||t===40?(e.enter(r),e.enter(i),e.consume(t),e.exit(i),o=t===40?41:t,l):n(t)}function l(n){return n===o?(e.enter(i),e.consume(n),e.exit(i),e.exit(r),t):(e.enter(a),u(n))}function u(t){return t===o?(e.exit(a),l(o)):t===null?n(t):c(t)?(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),D(e,u,`linePrefix`)):(e.enter(`chunkString`,{contentType:`string`}),d(t))}function d(t){return t===o||t===null||c(t)?(e.exit(`chunkString`),u(t)):(e.consume(t),t===92?f:d)}function f(t){return t===o||t===92?(e.consume(t),d):d(t)}}var N={partial:!0,tokenize:P};function P(e,t,n){return r;function r(t){return u(t)?D(e,i,`linePrefix`)(t):i(t)}function i(e){return e===null||c(e)?t(e):n(e)}}var F={resolve:L,tokenize:R},I={partial:!0,tokenize:ee};function L(e){return T(e),e}function R(e,t){let n;return r;function r(t){return e.enter(`content`),n=e.enter(`chunkContent`,{contentType:`content`}),i(t)}function i(t){return t===null?a(t):c(t)?e.check(I,o,a)(t):(e.consume(t),i)}function a(n){return e.exit(`chunkContent`),e.exit(`content`),t(n)}function o(t){return e.consume(t),e.exit(`chunkContent`),n.next=e.enter(`chunkContent`,{contentType:`content`,previous:n}),n=n.next,i}}function ee(e,t,n){let r=this;return i;function i(t){return e.exit(`chunkContent`),e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),D(e,a,`linePrefix`)}function a(i){if(i===null||c(i))return n(i);let a=r.events[r.events.length-1];return a&&a[1].type===`linePrefix`&&a[2].sliceSerialize(a[1],!0).length>=4?t(i):e.interrupt(r.parser.constructs.flow,n,t)(i)}}var z={continuation:{tokenize:ne},exit:re,tokenize:te};function te(e,t,n){let r=this;return i;function i(t){if(t===62){let n=r.containerState;return n.open||=(e.enter(`blockQuote`,{_container:!0}),!0),e.enter(`blockQuotePrefix`),e.enter(`blockQuoteMarker`),e.consume(t),e.exit(`blockQuoteMarker`),a}return n(t)}function a(n){return u(n)?(e.enter(`blockQuotePrefixWhitespace`),e.consume(n),e.exit(`blockQuotePrefixWhitespace`),e.exit(`blockQuotePrefix`),t):(e.exit(`blockQuotePrefix`),t(n))}}function ne(e,t,n){return r;function r(t){return u(t)?D(e,i,`linePrefix`,4)(t):i(t)}function i(r){return e.attempt(z,t,n)(r)}}function re(e){e.exit(`blockQuote`)}var B={continuation:{tokenize:se},exit:le,tokenize:oe},ie={partial:!0,tokenize:ue},ae={partial:!0,tokenize:ce};function oe(e,t,n){let r=this,i=r.events[r.events.length-1],o=i&&i[1].type===`linePrefix`?i[2].sliceSerialize(i[1],!0).length:0,s=0;return c;function c(t){let i=r.containerState.type||(t===42||t===43||t===45?`listUnordered`:`listOrdered`);if(i===`listUnordered`?!r.containerState.marker||t===r.containerState.marker:a(t)){if(r.containerState.type||(r.containerState.type=i,e.enter(i,{_container:!0})),i===`listUnordered`)return e.enter(`listItemPrefix`),t===42||t===45?e.check(H,n,d)(t):d(t);if(!r.interrupt||t===49)return e.enter(`listItemPrefix`),e.enter(`listItemValue`),l(t)}return n(t)}function l(t){return a(t)&&++s<10?(e.consume(t),l):(!r.interrupt||s<2)&&(r.containerState.marker?t===r.containerState.marker:t===41||t===46)?(e.exit(`listItemValue`),d(t)):n(t)}function d(t){return e.enter(`listItemMarker`),e.consume(t),e.exit(`listItemMarker`),r.containerState.marker=r.containerState.marker||t,e.check(N,r.interrupt?n:f,e.attempt(ie,m,p))}function f(e){return r.containerState.initialBlankLine=!0,o++,m(e)}function p(t){return u(t)?(e.enter(`listItemPrefixWhitespace`),e.consume(t),e.exit(`listItemPrefixWhitespace`),m):n(t)}function m(n){return r.containerState.size=o+r.sliceSerialize(e.exit(`listItemPrefix`),!0).length,t(n)}}function se(e,t,n){let r=this;return r.containerState._closeFlow=void 0,e.check(N,i,a);function i(n){return r.containerState.furtherBlankLines=r.containerState.furtherBlankLines||r.containerState.initialBlankLine,D(e,t,`listItemIndent`,r.containerState.size+1)(n)}function a(n){return r.containerState.furtherBlankLines||!u(n)?(r.containerState.furtherBlankLines=void 0,r.containerState.initialBlankLine=void 0,o(n)):(r.containerState.furtherBlankLines=void 0,r.containerState.initialBlankLine=void 0,e.attempt(ae,t,o)(n))}function o(i){return r.containerState._closeFlow=!0,r.interrupt=void 0,D(e,e.attempt(B,t,n),`linePrefix`,4)(i)}}function ce(e,t,n){let r=this;return D(e,i,`listItemIndent`,r.containerState.size+1);function i(e){let i=r.events[r.events.length-1];return i&&i[1].type===`listItemIndent`&&i[2].sliceSerialize(i[1],!0).length===r.containerState.size?t(e):n(e)}}function le(e){e.exit(this.containerState.type)}function ue(e,t,n){let r=this;return D(e,i,`listItemPrefixWhitespace`,5);function i(e){let i=r.events[r.events.length-1];return!u(e)&&i&&i[1].type===`listItemPrefixWhitespace`?t(e):n(e)}}var de={resolve:fe,tokenize:pe};function fe(e,t){let n=e.length-2,r=3;if(e[r][1].type===`whitespace`&&(r+=2),n-2>r&&e[n][1].type===`whitespace`&&(n-=2),e[n][1].type===`atxHeadingSequence`&&(r===n-1||n-4>r&&e[n-2][1].type===`whitespace`)&&(n-=r+1===n?2:4),n>r){let i={type:`atxHeadingText`,start:e[r][1].start,end:e[n][1].end},a={type:`chunkText`,start:e[r][1].start,end:e[n][1].end,contentType:`text`};y(e,r,n-r+1,[[`enter`,i,t],[`enter`,a,t],[`exit`,a,t],[`exit`,i,t]])}return e}function pe(e,t,n){let r=0;return i;function i(t){return e.enter(`atxHeading`),a(t)}function a(t){return e.enter(`atxHeadingSequence`),o(t)}function o(t){return t===35&&r++<6?(e.consume(t),o):t===null||l(t)?(e.exit(`atxHeadingSequence`),s(t)):n(t)}function s(n){return n===35?(e.enter(`atxHeadingSequence`),d(n)):n===null||c(n)?(e.exit(`atxHeading`),t(n)):u(n)?D(e,s,`whitespace`)(n):(e.enter(`atxHeadingText`),f(n))}function d(t){return t===35?(e.consume(t),d):(e.exit(`atxHeadingSequence`),s(t))}function f(t){return t===null||t===35||l(t)?(e.exit(`atxHeadingText`),s(t)):(e.consume(t),f)}}var V={resolveTo:me,tokenize:he};function me(e,t){let n=new S,r=e.length,i,a,o;for(;r--;)if(e[r][0]===`enter`){if(e[r][1].type===`content`){i=r;break}e[r][1].type===`paragraph`&&(a=r)}else e[r][1].type===`content`&&n.add(r,1,[]),!o&&e[r][1].type===`definition`&&(o=r);let s={type:`setextHeading`,start:{...e[i][1].start},end:{...e[e.length-1][1].end}};return e[a][1].type=`setextHeadingText`,o?(n.add(a,0,[[`enter`,s,t]]),n.add(o+1,0,[[`exit`,e[i][1],t]]),e[i][1].end={...e[o][1].end}):e[i][1]=s,n.add(e.length,0,[[`exit`,s,t]]),n.consume(e),e}function he(e,t,n){let r=this,i;return a;function a(t){let a=r.events.length,s;for(;a--;){let e=r.events[a][1].type;if(e!==`lineEnding`&&e!==`linePrefix`&&e!==`content`){s=e===`paragraph`;break}}return!r.parser.lazy[r.now().line]&&(r.interrupt||s)?(e.enter(`setextHeadingLine`),i=t,o(t)):n(t)}function o(t){return e.enter(`setextHeadingLineSequence`),s(t)}function s(t){return t===i?(e.consume(t),s):(e.exit(`setextHeadingLineSequence`),u(t)?D(e,l,`lineSuffix`)(t):l(t))}function l(r){return r===null||c(r)?(e.exit(`setextHeadingLine`),t(r)):n(r)}}var H={tokenize:ge};function ge(e,t,n){let r=0,i;return a;function a(t){return e.enter(`thematicBreak`),o(t)}function o(e){return i=e,s(e)}function s(a){return a===i?(e.enter(`thematicBreakSequence`),l(a)):r>=3&&(a===null||c(a))?(e.exit(`thematicBreak`),t(a)):n(a)}function l(t){return t===i?(e.consume(t),r++,l):(e.exit(`thematicBreakSequence`),u(t)?D(e,s,`whitespace`)(t):s(t))}}var U={tokenize:ve},_e={partial:!0,tokenize:ye};function ve(e,t,n){return r;function r(t){return e.enter(`codeIndented`),O(e,i,n,`linePrefix`,4,4)(t)}function i(t){return t===null?o(t):c(t)?e.attempt(_e,i,o)(t):(e.enter(`codeFlowValue`),a(t))}function a(t){return t===null||c(t)?(e.exit(`codeFlowValue`),i(t)):(e.consume(t),a)}function o(n){return e.exit(`codeIndented`),t(n)}}function ye(e,t,n){let r=this;return i;function i(o){return r.parser.lazy[r.now().line]?n(o):c(o)?(e.enter(`lineEnding`),e.consume(o),e.exit(`lineEnding`),i):O(e,t,a,`linePrefix`,4,4)(o)}function a(e){return c(e)?i(e):n(e)}}var W={partial:!0,tokenize:be};function be(e,t,n){let r=this;return i;function i(t){return t===null?n(t):(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),a)}function a(e){return r.parser.lazy[r.now().line]?n(e):t(e)}}var G={concrete:!0,tokenize:xe};function xe(e,t,n){let r=this,i={partial:!0,tokenize:C},a=0,o=0,s;return l;function l(e){return d(e)}function d(t){let n=r.events[r.events.length-1];return a=n&&n[1].type===`linePrefix`?n[2].sliceSerialize(n[1],!0).length:0,s=t,e.enter(`codeFenced`),e.enter(`codeFencedFence`),e.enter(`codeFencedFenceSequence`),f(t)}function f(t){return t===s?(o++,e.consume(t),f):o<3?n(t):(e.exit(`codeFencedFenceSequence`),u(t)?D(e,p,`whitespace`)(t):p(t))}function p(n){return n===null||c(n)?(e.exit(`codeFencedFence`),r.interrupt?t(n):e.check(W,_,S)(n)):(e.enter(`codeFencedFenceInfo`),e.enter(`chunkString`,{contentType:`string`}),m(n))}function m(t){return t===null||c(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceInfo`),p(t)):u(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceInfo`),D(e,h,`whitespace`)(t)):t===96&&t===s?n(t):(e.consume(t),m)}function h(t){return t===null||c(t)?p(t):(e.enter(`codeFencedFenceMeta`),e.enter(`chunkString`,{contentType:`string`}),g(t))}function g(t){return t===null||c(t)?(e.exit(`chunkString`),e.exit(`codeFencedFenceMeta`),p(t)):t===96&&t===s?n(t):(e.consume(t),g)}function _(t){return e.attempt(i,S,v)(t)}function v(t){return e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),y}function y(t){return a>0&&u(t)?D(e,b,`linePrefix`,a+1)(t):b(t)}function b(t){return t===null||c(t)?e.check(W,_,S)(t):(e.enter(`codeFlowValue`),x(t))}function x(t){return t===null||c(t)?(e.exit(`codeFlowValue`),b(t)):(e.consume(t),x)}function S(n){return e.exit(`codeFenced`),t(n)}function C(e,t,n){let r=0;return i;function i(t){return e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),a}function a(t){return e.enter(`codeFencedFence`),u(t)?D(e,l,`linePrefix`,4)(t):l(t)}function l(t){return t===s?(e.enter(`codeFencedFenceSequence`),d(t)):n(t)}function d(t){return t===s?(r++,e.consume(t),d):r>=o?(e.exit(`codeFencedFenceSequence`),u(t)?D(e,f,`whitespace`)(t):f(t)):n(t)}function f(r){return r===null||c(r)?(e.exit(`codeFencedFence`),t(r)):n(r)}}}var Se={previous:we,resolve:Ce,tokenize:Te};function Ce(e){let t=e.length-4,n=3,r,i,a=e=>e===`lineEnding`||e===`space`;if(a(e[n][1].type)&&a(e[t][1].type)){for(r=n;++r<t;)if(e[r][1].type===`codeTextData`){e[n][1].type=`codeTextPadding`,e[t][1].type=`codeTextPadding`,n+=2,t-=2;break}}for(r=n-1,t++;++r<=t;)i===void 0?r!==t&&e[r][1].type!==`lineEnding`&&(i=r):(r===t||e[r][1].type===`lineEnding`)&&(e[i][1].type=`codeTextData`,r!==i+2&&(e[i][1].end=e[r-1][1].end,e.splice(i+2,r-i-2),t-=r-i-2,r=i+2),i=void 0);return e}function we(e){return e!==96||this.events[this.events.length-1][1].type===`characterEscape`}function Te(e,t,n){let r=0,i,a;return o;function o(t){return e.enter(`codeText`),e.enter(`codeTextSequence`),s(t)}function s(t){return t===96?(e.consume(t),r++,s):(e.exit(`codeTextSequence`),l(t))}function l(t){return t===null?n(t):t===32?(e.enter(`space`),e.consume(t),e.exit(`space`),l):t===96?(a=e.enter(`codeTextSequence`),i=0,d(t)):c(t)?(e.enter(`lineEnding`),e.consume(t),e.exit(`lineEnding`),l):(e.enter(`codeTextData`),u(t))}function u(t){return t===null||t===32||t===96||c(t)?(e.exit(`codeTextData`),l(t)):(e.consume(t),u)}function d(n){return n===96?(e.consume(n),i++,d):i===r?(e.exit(`codeTextSequence`),e.exit(`codeText`),t(n)):(a.type=`codeTextData`,u(n))}}var Ee={tokenize:De},K={tokenize:Oe};function De(e){let t=this,n=[],r=0,i,a,o;return s;function s(i){if(r<n.length){let a=n[r];return t.containerState=a[1],e.attempt(a[0].continuation,l,u)(i)}return u(i)}function l(e){return r++,t.containerState._closeFlow?(t.containerState._closeFlow=void 0,i&&x(),v(0),u(e)):s(e)}function u(a){if(r===n.length){if(!i)return p(a);if(i.currentConstruct&&i.currentConstruct.concrete)return h(a);t.interrupt=!!i.currentConstruct}return t.containerState={},e.check(K,d,f)(a)}function d(e){return i&&x(),b(r),p(e)}function f(e){return t.parser.lazy[t.now().line]=r!==n.length,o=t.now().offset,h(e)}function p(n){return t.containerState={},e.attempt(K,m,h)(n)}function m(e){return r++,n.push([t.currentConstruct,t.containerState]),p(e)}function h(n){if(n===null){i&&x(),b(0),e.consume(n);return}return i||=t.parser.flow(t.now()),e.enter(`chunkFlow`,{_tokenizer:i,contentType:`flow`,previous:a}),g(n)}function g(n){if(n===null){_(e.exit(`chunkFlow`),!0),b(0),e.consume(n);return}return c(n)?(e.consume(n),_(e.exit(`chunkFlow`)),r=0,t.interrupt=void 0,s):(e.consume(n),g)}function _(e,n){let r=t.sliceStream(e);if(n&&r.push(null),e.previous=a,a&&(a.next=e),a=e,i.defineSkip(e.start),i.write(r),t.parser.lazy[e.start.line]){for(let e=i.events.length-1;e>=0;e--){let t=i.events[e][1];if(t.start.offset<o&&(!t.end||t.end.offset>o))return}v(1)}}function v(e){let n=t.events,i=n.length,a=i,o;for(;a--;){let[t,r]=n[a];if(t===`exit`&&r.type===`chunkFlow`&&e--===0){o=r.end;break}}b(r);let s=n.splice(i);for(let[,e]of s)e.end={...o};y(n,a+1,0,s)}function b(r){let i=n.length;for(;i-- >r;){let r=n[i];t.containerState=r[1],r[0].exit.call(t,e)}n.length=r}function x(){i.write([null]),a=void 0,i=void 0,t.containerState._closeFlow=void 0}}function Oe(e,t,n){return D(e,e.attempt(this.parser.constructs.document,t,n),`linePrefix`,4)}var ke={tokenize:Ae};function Ae(e){let t=this,{flow:n,flowInitial:r}=this.parser.constructs,i=e.attempt(F,l),a=e.attempt(n,l,i),o=e.attempt(r,l,D(e,a,`linePrefix`)),s=e.attempt(N,c,o);return s;function c(n){if(n===null){e.consume(n);return}return e.enter(`lineEndingBlank`),e.consume(n),e.exit(`lineEndingBlank`),t.currentConstruct=void 0,s}function l(n){if(n===null){e.consume(n);return}return e.enter(`lineEnding`),e.consume(n),e.exit(`lineEnding`),t.currentConstruct=void 0,s}}var je={tokenize:Me};function Me(e){let t=e.attempt(this.parser.constructs.contentInitial,r,i),n;return t;function r(n){if(n===null){e.consume(n);return}return e.enter(`lineEnding`),e.consume(n),e.exit(`lineEnding`),D(e,t,`linePrefix`)}function i(t){return e.enter(`paragraph`),a(t)}function a(t){let r=e.enter(`chunkText`,{contentType:`text`,previous:n});return n&&(n.next=r),n=r,o(t)}function o(t){if(t===null){e.exit(`chunkText`),e.exit(`paragraph`),e.consume(t);return}return c(t)?(e.consume(t),e.exit(`chunkText`),a):(e.consume(t),o)}}var Ne={resolveAll:Ie()},Pe=q(`string`),Fe=q(`text`);function q(e){return{resolveAll:Ie(e===`text`?Le:void 0),tokenize:t};function t(t){let n=this,r=this.parser.constructs[e],i=t.attempt(r,a,o);return a;function a(e){return c(e)?i(e):o(e)}function o(e){if(e===null){t.consume(e);return}return t.enter(`data`),t.consume(e),s}function s(e){return c(e)?(t.exit(`data`),i(e)):(t.consume(e),s)}function c(e){if(e===null)return!0;let t=r[e],i=-1;if(t)for(;++i<t.length;){let e=t[i];if(!e.previous||e.previous.call(n,n.previous))return!0}return!1}}}function Ie(e){return t;function t(t,n){let r=-1,i;for(;++r<=t.length;)i===void 0?t[r]&&t[r][1].type===`data`&&(i=r,r++):(!t[r]||t[r][1].type!==`data`)&&(r!==i+2&&(t[i][1].end=t[r-1][1].end,t.splice(i+2,r-i-2),r=i+2),i=void 0);return e?e(t,n):t}}function Le(e,t){let n=new S,r=0;for(;++r<=e.length;)if((r===e.length||e[r][1].type===`lineEnding`)&&e[r-1][1].type===`data`){let i=e[r-1][1],a=t.sliceStream(i),o=a.length,s=-1,c=0,l;for(;o--;){let e=a[o];if(typeof e==`string`){for(s=e.length;e.charCodeAt(s-1)===32;)c++,s--;if(s)break;s=-1}else if(e===-2)l=!0,c++;else if(e!==-1){o++;break}}if(c){let a={type:r===e.length||l||c<2?`lineSuffix`:`hardBreakTrailing`,start:{_bufferIndex:o?s:i.start._bufferIndex+s,_index:i.start._index+o,line:i.end.line,column:i.end.column-c,offset:i.end.offset-c},end:{...i.end}};i.end={...a.start},i.start.offset===i.end.offset?Object.assign(i,a):n.add(r,0,[[`enter`,a,t],[`exit`,a,t]])}r++}return n.consume(e),e}var J={tokenize:Re};function Re(e,t){return n;function n(n){return e.enter(`lineEnding`),e.consume(n),e.exit(`lineEnding`),D(e,t,`linePrefix`)}}var ze={tokenize:Be};function Be(e,t,n){return r;function r(t){return e.enter(`hardBreakEscape`),e.consume(t),i}function i(r){return c(r)?(e.exit(`hardBreakEscape`),t(r)):n(r)}}var Ve={tokenize:He};function He(e,t,n){return r;function r(t){return e.enter(`characterEscape`),e.enter(`escapeMarker`),e.consume(t),e.exit(`escapeMarker`),i}function i(r){return s(r)?(e.enter(`characterEscapeValue`),e.consume(r),e.exit(`characterEscapeValue`),e.exit(`characterEscape`),t):n(r)}}var Ue={tokenize:We};function We(e,t,r){let i=this,s=0,c,l;return u;function u(t){return e.enter(`characterReference`),e.enter(`characterReferenceMarker`),e.consume(t),e.exit(`characterReferenceMarker`),d}function d(t){return t===35?(e.enter(`characterReferenceMarkerNumeric`),e.consume(t),e.exit(`characterReferenceMarkerNumeric`),f):(e.enter(`characterReferenceValue`),c=31,l=n,p(t))}function f(t){return t===88||t===120?(e.enter(`characterReferenceMarkerHexadecimal`),e.consume(t),e.exit(`characterReferenceMarkerHexadecimal`),e.enter(`characterReferenceValue`),c=6,l=o,p):(e.enter(`characterReferenceValue`),c=7,l=a,p(t))}function p(o){if(o===59&&s){let s=i.sliceSerialize(e.exit(`characterReferenceValue`)),c=l===n?_(s):v(s,l===a?10:16);return c?(e.enter(`characterReferenceMarker`),e.consume(o),e.exit(`characterReferenceMarker`),e.exit(`characterReference`).value=c,t):r(o)}return l(o)&&s++<c?(e.consume(o),p):r(o)}}var Ge={tokenize:Ke};function Ke(e,a,o){let s=0;return c;function c(t){return e.enter(`autolink`),e.enter(`autolinkMarker`),e.consume(t),e.exit(`autolinkMarker`),e.enter(`autolinkProtocol`),l}function l(n){return t(n)?(e.consume(n),u):n===64?o(n):p(n)}function u(e){return e===43||e===45||e===46||n(e)?(s=1,d(e)):p(e)}function d(t){return t===58?(e.consume(t),s=0,f):(t===43||t===45||t===46||n(t))&&s++<32?(e.consume(t),d):(s=0,p(t))}function f(t){return t===62?(e.exit(`autolinkProtocol`),e.enter(`autolinkMarker`),e.consume(t),e.exit(`autolinkMarker`),e.exit(`autolink`),a):t===null||t===32||t===60||i(t)?o(t):(e.consume(t),f)}function p(t){return t===64?(e.consume(t),m):r(t)?(e.consume(t),p):o(t)}function m(e){return n(e)?h(e):o(e)}function h(t){return t===46?(e.consume(t),s=0,m):t===62?(e.exit(`autolinkProtocol`).type=`autolinkEmail`,e.enter(`autolinkMarker`),e.consume(t),e.exit(`autolinkMarker`),e.exit(`autolink`),a):g(t)}function g(t){if((t===45||n(t))&&s++<63){let n=t===45?g:h;return e.consume(t),n}return o(t)}}var Y={resolveAll:qe,tokenize:Je};function qe(e,t){let n=-1,r=[],i=[];for(;++n<e.length;){let[a,o]=e[n];if(o.type!==`attentionSequence`)continue;let s=o._marker===42?r:i;if(a===`exit`){o._open&&s.push(n);continue}if(!o._close)continue;let c=o.end.offset-o.start.offset;for(let a=s.length-1;a>=0;a--){let l=s[a],u=e[l][1],d=u.end.offset-u.start.offset;if((u._close||o._open)&&c%3&&(d+c)%3==0)continue;let f=d>1&&c>1?2:1,p=f===2?`strong`:`emphasis`,m={...u.end},h={...o.start};Ye(m,-f),Ye(h,f);let g={type:p+`Sequence`,start:m,end:{...u.end}},_={type:p+`Sequence`,start:{...o.start},end:h},v={type:p+`Text`,start:{...u.end},end:{...o.start}},S={type:p,start:{...m},end:{...h}};u.end={...m},o.start={...h};let C=[];d>f&&C.push([`enter`,u,t],[`exit`,u,t]),C.push([`enter`,S,t],[`enter`,g,t],[`exit`,g,t],[`enter`,v,t]),b(C,x(t.parser.constructs.insideSpan,e.slice(l+1,n),t)),C.push([`exit`,v,t],[`enter`,_,t],[`exit`,_,t],[`exit`,S,t]);let w=l+C.length-2;c>f&&C.push([`enter`,o,t],[`exit`,o,t]),s.length=d>f?a+1:a;let T=s===r?i:r;for(;T.at(-1)>l;)T.pop();y(e,l-1,n-l+3,C),n=w;break}}for(n=-1;++n<e.length;)e[n][1].type===`attentionSequence`&&(e[n][1].type=`data`);return e}function Je(e,t){let n=m(this.previous),r;return i;function i(t){return r=t,e.enter(`attentionSequence`,{_marker:r}),a(t)}function a(i){if(i===r)return e.consume(i),a;let o=e.exit(`attentionSequence`),s=m(i),c=!s||s===2&&n,l=!n||n===2&&s;return o._open=!!(r===42?c:c&&(n||!l)),o._close=!!(r===42?l:l&&(s||!c)),t(i)}}function Ye(e,t){e.column+=t,e.offset+=t,e._bufferIndex+=t}var Xe={tokenize:Qe},Ze={partial:!0,tokenize:$e};function Qe(e,t,n){let r=this,i;return a;function a(t){return e.enter(`definition`),A(e,o,n,`definitionLabel`,`definitionLabelMarker`,`definitionLabelString`)(t)}function o(t){return i=h(r.sliceSerialize(r.events[r.events.length-1][1]).slice(1,-1)),t===58?(e.enter(`definitionMarker`),e.consume(t),e.exit(`definitionMarker`),s):n(t)}function s(t){return l(t)?k(e,d)(t):d(t)}function d(t){return j(e,f,n,`definitionDestination`,`definitionDestinationLiteral`,`definitionDestinationLiteralMarker`,`definitionDestinationRaw`,`definitionDestinationString`)(t)}function f(t){return e.attempt(Ze,p,p)(t)}function p(t){return u(t)?D(e,m,`whitespace`)(t):m(t)}function m(a){return a===null||c(a)?(e.exit(`definition`),r.parser.defined.add(i),t(a)):n(a)}}function $e(e,t,n){return r;function r(t){return l(t)?k(e,i)(t):n(t)}function i(t){return M(e,a,n,`definitionTitle`,`definitionTitleMarker`,`definitionTitleString`)(t)}function a(t){return u(t)?D(e,o,`whitespace`)(t):o(t)}function o(e){return e===null||c(e)?t(e):n(e)}}var X={resolveAll:rt,resolveTo:it,tokenize:at},et={tokenize:ot},tt={tokenize:st},nt={tokenize:ct};function rt(e){let t=-1,n=[];for(;++t<e.length;){let r=e[t][1];if(n.push(e[t]),r.type===`labelImage`||r.type===`labelLink`||r.type===`labelEnd`){let e=r.type===`labelImage`?4:2;r.type=`data`,t+=e}}return e.length!==n.length&&y(e,0,e.length,n),e}function it(e,t){let n=e.length,r=0,i,a,o;for(;n--;){let t=e[n][1];if(i){if(t.type===`link`||t.type===`labelLink`&&t._inactive)break;e[n][0]===`enter`&&t.type===`labelLink`&&(t._inactive=!0)}else if(a){if(e[n][0]===`enter`&&(t.type===`labelImage`||t.type===`labelLink`)&&!t._balanced&&(i=n,t.type!==`labelLink`)){r=2;break}}else t.type===`labelEnd`&&(a=n)}let s={type:e[i][1].type===`labelLink`?`link`:`image`,start:{...e[i][1].start},end:{...e[e.length-1][1].end}},c={type:`label`,start:{...e[i][1].start},end:{...e[a][1].end}},l={type:`labelText`,start:{...e[i+r+2][1].end},end:{...e[a-2][1].start}};return o=[[`enter`,s,t],[`enter`,c,t]],o=b(o,e.slice(i+1,i+r+3)),o=b(o,[[`enter`,l,t]]),o=b(o,x(t.parser.constructs.insideSpan,e.slice(i+r+4,a-3),t)),o=b(o,[[`exit`,l,t],e[a-2],e[a-1],[`exit`,c,t]]),o=b(o,e.slice(a+1)),o=b(o,[[`exit`,s,t]]),y(e,i,e.length,o),e}function at(e,t,n){let r=this,i=r._labelStarts,a,o;if(i){for(;i.length>0&&i[i.length-1]._balanced;)i.pop();a=i[i.length-1]}return s;function s(t){return a?a._inactive?d(t):(o=r.parser.defined.has(h(r.sliceSerialize({start:a.end,end:r.now()}))),e.enter(`labelEnd`),e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),e.exit(`labelEnd`),c):n(t)}function c(t){return t===40?e.attempt(et,u,o?u:d)(t):t===91?e.attempt(tt,u,o?l:d)(t):o?u(t):d(t)}function l(t){return e.attempt(nt,u,d)(t)}function u(e){return i.pop(),t(e)}function d(e){return a._balanced=!0,n(e)}}function ot(e,t,n){return r;function r(t){return e.enter(`resource`),e.enter(`resourceMarker`),e.consume(t),e.exit(`resourceMarker`),i}function i(t){return l(t)?k(e,a)(t):a(t)}function a(t){return t===41?u(t):j(e,o,n,`resourceDestination`,`resourceDestinationLiteral`,`resourceDestinationLiteralMarker`,`resourceDestinationRaw`,`resourceDestinationString`,32)(t)}function o(t){return l(t)?k(e,s)(t):u(t)}function s(t){return t===34||t===39||t===40?M(e,c,n,`resourceTitle`,`resourceTitleMarker`,`resourceTitleString`)(t):u(t)}function c(t){return l(t)?k(e,u)(t):u(t)}function u(r){return r===41?(e.enter(`resourceMarker`),e.consume(r),e.exit(`resourceMarker`),e.exit(`resource`),t):n(r)}}function st(e,t,n){let r=this;return i;function i(t){return A(e,a,o,`reference`,`referenceMarker`,`referenceString`)(t)}function a(e){let i=r.sliceSerialize(r.events.at(-1)[1]).slice(1,-1);return r.parser.defined.has(h(i))?t(e):n(e)}function o(e){return n(e)}}function ct(e,t,n){return r;function r(t){return e.enter(`reference`),e.enter(`referenceMarker`),e.consume(t),e.exit(`referenceMarker`),i}function i(r){return r===93?(e.enter(`referenceMarker`),e.consume(r),e.exit(`referenceMarker`),e.exit(`reference`),t):n(r)}}var lt={resolveAll:X.resolveAll,tokenize:ut};function ut(e,t,n){let r=this,i;return a;function a(t){return e.enter(`labelLink`),e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),i=e.exit(`labelLink`),o}function o(e){return r._labelStarts=r._labelStarts||[],r._labelStarts.push(i),t(e)}}var dt={resolveAll:X.resolveAll,tokenize:ft};function ft(e,t,n){let r=this,i;return a;function a(t){return e.enter(`labelImage`),e.enter(`labelImageMarker`),e.consume(t),e.exit(`labelImageMarker`),o}function o(t){return t===91?(e.enter(`labelMarker`),e.consume(t),e.exit(`labelMarker`),i=e.exit(`labelImage`),s):n(t)}function s(e){return r._labelStarts=r._labelStarts||[],r._labelStarts.push(i),t(e)}}function Z(e,t,n){let r={_bufferIndex:-1,_index:0,line:n?.line??1,column:n?.column??1,offset:n?.offset??0},i={},a=[],o=[],s=[],l={attempt:E(w),check:E(T),consume:v,enter:S,exit:C,interrupt:E(T,{interrupt:!0})},u={containerState:{},defineSkip:g,events:[],now:h,parser:e,previous:null,sliceSerialize:p,sliceStream:m,write:f},d=t.tokenize.call(u,l);return t.resolveAll&&a.push(t),u;function f(e){return o=b(o,e),_(),o[o.length-1]===null?(D(t,0),u.events=x(a,u.events,u),u.events):[]}function p(e,t){return mt(m(e),t)}function m(e){return pt(o,e)}function h(){let{_bufferIndex:e,_index:t,line:n,column:i,offset:a}=r;return{_bufferIndex:e,_index:t,line:n,column:i,offset:a}}function g(e){i[e.line]=e.column,k()}function _(){for(;r._index<o.length;){let e=o[r._index];if(typeof e==`string`){let t=r._index;for(r._bufferIndex<0&&(r._bufferIndex=0);r._index===t&&r._bufferIndex<e.length;)d=d(e.charCodeAt(r._bufferIndex))}else d=d(e)}}function v(e){c(e)?(r.line++,r.column=1,r.offset+=e===-3?2:1,k()):e!==-1&&(r.column++,r.offset++),r._bufferIndex<0?r._index++:(r._bufferIndex++,r._bufferIndex===o[r._index].length&&(r._bufferIndex=-1,r._index++)),u.previous=e}function S(e,t){let n=t||{};return n.type=e,n.start=h(),u.events.push([`enter`,n,u]),s.push(n),n}function C(e){let t=s.pop();return t.end=h(),u.events.push([`exit`,t,u]),t}function w(e,t){D(e,t.from)}function T(e,t){t.restore()}function E(e,t){return n;function n(n,r,i){let a,o,s,c;if(`tokenize`in n)return d([n]);return function(e){let t=n[e];return t?d(t)(e):i(e)};function d(e){return a=e,o=0,e.length===0?i:f(e[o])}function f(e){return n;function n(n){c=O(),s=e,e.partial||(u.currentConstruct=e);let r=t?Object.assign(Object.create(u),t):u;return e.tokenize.call(r,l,p,m)(n)}}function p(t){return e(s,c),r}function m(e){return c.restore(),++o<a.length?f(a[o]):i}}}function D(e,t){e.resolveAll&&!a.includes(e)&&a.push(e),e.resolve&&y(u.events,t,u.events.length-t,e.resolve(u.events.slice(t),u)),e.resolveTo&&(u.events=e.resolveTo(u.events,u))}function O(){let e=h(),t=u.previous,n=u.currentConstruct,i=u.events.length,a=Array.from(s);return{from:i,restore:o};function o(){r=e,u.previous=t,u.currentConstruct=n,u.events.length=i,s=a,k()}}function k(){r.line in i&&r.column<2&&(r.column=i[r.line],r.offset+=i[r.line]-1)}}function pt(e,t){let n=t.start._index,r=t.start._bufferIndex,i=t.end._index,a=t.end._bufferIndex,o;if(n===i)o=[e[n].slice(r,a)];else{if(o=e.slice(n,i),r>-1){let e=o[0];typeof e==`string`?o[0]=e.slice(r):o.shift()}a>0&&o.push(e[i].slice(0,a))}return o}function mt(e,t){let n=[],r=!1;for(let i of e){if(typeof i==`string`)n.push(i);else if(i===-1){(t||!r)&&n.push(` `);continue}else i===-2?n.push(t?` `:`	`):i===-3?n.push(`\r
+`):i===-4?n.push(`
+`):i===-5?n.push(`\r`):n.push(String.fromCharCode(i));r=i===-2}return n.join(``)}var ht={document:{42:[B],43:[B],45:[B],48:[B],49:[B],50:[B],51:[B],52:[B],53:[B],54:[B],55:[B],56:[B],57:[B],62:[z]},contentInitial:{91:[Xe]},flowInitial:{[-2]:[U],[-1]:[U],32:[U]},flow:{35:[de],42:[H],45:[V,H],61:[V],95:[H],96:[G],126:[G]},string:{38:[Ue],92:[Ve]},text:{[-5]:[J],[-4]:[J],[-3]:[J],33:[dt],38:[Ue],42:[Y],60:[Ge],91:[lt],92:[ze,Ve],93:[X],95:[Y],96:[Se]},insideSpan:[Y,Ne]};function gt(e,t){let n=[],r=/\0|\t|\r\n?|\n/g,i=0,a;for(;a=r.exec(e);){t<a.index&&(n.push(e.slice(t,a.index)),i+=a.index-t);let o=a[0];if(o===`	`)for(n.push(-2);++i%4;)n.push(-1);else o===`\0`?(n.push(65533),i++):(n.push(o===`\r
+`?-3:o===`
+`?-4:-5),i=0);t=r.lastIndex}return t<e.length&&n.push(e.slice(t)),n.push(null),n}function _t(e){let t={constructs:ht,defined:new Set,lazy:{},content:e=>Z(t,je,e),flow:e=>Z(t,ke,e),string:e=>Z(t,Pe,e),text:e=>Z(t,Fe,e)},n=+(e.charCodeAt(0)===65279),r=Z(t,Ee,{offset:n}).write(gt(e,n));for(;!T(r););return r}var vt=/^(https?|ircs?|mailto|xmpp)$/i,yt=/^https?$/i,bt={'"':`&quot;`,"&":`&amp;`,"<":`&lt;`,">":`&gt;`};function Q(e){return e.replace(/["&<>]/g,e=>bt[e])}function $(e,t){let n=xt(e||``),r=n.search(/[:/?#]/);return n[r]===`:`&&!t.test(n.slice(0,r))?``:Q(n)}function xt(e){let t=[],r=0;for(let i=0;i<e.length;i++){let a=e.charCodeAt(i);if(a===37&&n(e.charCodeAt(i+1))&&n(e.charCodeAt(i+2))){i+=2;continue}if(a<128&&/[!#$&-;=?-Z_a-z~]/.test(e[i]))continue;t.push(e.slice(r,i));let o=e[i];if(a>=55296&&a<=57343){let t=e.charCodeAt(i+1);o=a<56320&&t>=56320&&t<=57343?o+e[++i]:`�`}t.push(encodeURIComponent(o)),r=i+1}return t.join(``)+e.slice(r)}function St(e,t,n){let r=0,i=!1;for(let a=t+1;a<n;a++){let[t,n]=e[a];if(n._container)r+=t===`enter`?1:-1,i=!1;else if(n.type===`listItemPrefix`)t===`exit`&&(i=!0);else if(n.type===`lineEndingBlank`){if(t===`enter`&&!r){if(!i)return!0;i=!1}}else n.type!==`linePrefix`&&(i=!1)}return!1}function Ct(e,t=null){let n=new Map,r=[[]],i=[],a=[],o=0,s=!1,c=!1,l,u=!1,d=!1,f=!1,p=!1,m,g,_=!1;function v(){r.push([])}function y(){return r.pop().join(``)}function b(e){o||(d=!0,r.at(-1).push(e))}function x(e){d=!1,r.at(-1).push(e)}function S(){x(m||`
+`)}function C(){let e=r.at(-1).at(-1);e&&!/[\r\n]$/.test(e)&&S()}function w(e,n){let r;if(t){let n=Math.max(t.start,e.start.offset),i=Math.min(t.end,e.end.offset);if(n>=i)return;r=t.source.slice(n,i).replaceAll(`\0`,`�`)}else r=n(e);x(s?r:Q(r))}function T(e){a.push(!e._loose),C(),b(e.type===`listOrdered`?`<ol`:`<ul`),u=!0}function E(){d&&!f&&C(),b(`</li>`),f=!1}function D(e){E(),a.pop(),S(),b(e.type===`listOrdered`?`</ol>`:`</ul>`)}function O(){g<2&&a.length&&!d&&S(),_&&C(),b(`</code></pre>`),g<2&&C(),g=void 0,_=!1,p=!1}function k(){v(),s=!0}function A(){i.at(-1).destination=y(),s=!1}function j(){i.at(-1).title=y()}function M(){let e=i.pop(),t=e.destination===void 0?n.get(h(e.referenceId||e.labelId)):e,r=t.title?` title="`+t.title+`"`:``;e.image?(o--,b(`<img src="`+$(t.destination,yt)+`" alt="`),x(e.label),b(`"`+r+` />`)):(b(`<a href="`+$(t.destination,vt)+`"`+r+`>`),x(e.label),b(`</a>`))}function N(e,n){if(t)return w(e,n);let r=n(e);b(`<a href="`+$(e.type===`autolinkEmail`?`mailto:`+r:r,vt)+`">`),x(Q(r)),b(`</a>`)}let P={blockQuote(){a.push(!1),C(),b(`<blockquote>`)},codeFenced(){C(),b(`<pre><code`),g=0},codeFencedFenceInfo:v,codeFencedFenceMeta:v,codeIndented(){C(),b(`<pre><code>`)},codeText(){c=!0,b(`<code>`)},content(){f=!0},definition(){v(),i.push({})},definitionDestinationString:k,definitionLabelString:v,definitionTitleString:v,emphasis:()=>b(`<em>`),image(){i.push({image:!0}),o++},label:v,link(){i.push({})},listItemMarker(){u?b(`>`):E(),C(),b(`<li>`),u=!1,d=!1},listItemValue(e,t){if(!u)return;let n=Number.parseInt(t(e),10);n!==1&&b(` start="`+n+`"`)},listOrdered:T,listUnordered:T,paragraph(){a.at(-1)?b(`<span class="list-paragraph">`):(C(),b(`<p>`)),f=!1},reference:v,resource(){v(),i.at(-1).destination=``},resourceDestinationString:k,resourceTitleString:v,setextHeading(){v(),f=!1},strong:()=>b(`<strong>`)},F={atxHeading(){b(`</h`+l+`>`),l=void 0},atxHeadingSequence(e,t){l||(l=t(e).length,C(),b(`<h`+l+`>`))},autolinkEmail:N,autolinkProtocol:N,blockQuote(){a.pop(),C(),b(`</blockquote>`),f=!1},characterEscapeValue:w,characterReference(e){t&&(e.start.offset>=t.end||e.end.offset<=t.start)||x(s?e.value:Q(e.value))},codeFenced:O,codeFencedFence(){g++===0&&(b(`>`),p=!0)},codeFencedFenceInfo(){b(` class="language-`+y()+`"`)},codeFencedFenceMeta:y,codeFlowValue(e,n){w(e,n),t||(_=!0)},codeIndented:O,codeText(){c=!1,b(`</code>`)},codeTextData:w,data:w,definition(){let e=i.pop(),t=h(e.labelId);y(),n.has(t)||n.set(t,e)},definitionDestinationString:A,definitionLabelString(e,t){y(),i.at(-1).labelId=t(e)},definitionTitleString:j,emphasis:()=>b(`</em>`),hardBreakEscape:()=>b(`<br />`),hardBreakTrailing:()=>b(`<br />`),image:M,label(){i.at(-1).label=y()},labelText(e,t){i.at(-1).labelId=t(e)},lineEnding(e,t){if(!f){if(p){p=!1;return}x(c?` `:t(e))}},link:M,listOrdered:D,listUnordered:D,paragraph(){a.at(-1)?(b(`</span>`),f=!0):b(`</p>`)},reference:y,referenceString(e,t){i.at(-1).referenceId=t(e)},resource:y,resourceDestinationString:A,resourceTitleString:j,setextHeading(){let e=y();C(),b(`<h`+l+`>`),x(e),b(`</h`+l+`>`),f=!1,l=void 0},setextHeadingLineSequence(e,t){l=t(e).startsWith(`=`)?1:2},setextHeadingText(){f=!0},strong:()=>b(`</strong>`),thematicBreak(){C(),b(`<hr />`)}};function I([e,t,n]){let r=e===`enter`?P:F;Object.hasOwn(r,t.type)&&r[t.type](t,n.sliceSerialize)}let L=[],R=!1;for(let t=0;t<e.length;t++){let[n,r,i]=e[t];!m&&(r.type===`lineEnding`||r.type===`lineEndingBlank`)&&(m=i.sliceSerialize(r)),(r.type===`listOrdered`||r.type===`listUnordered`)&&(n===`enter`?L.push(t):r._loose=St(e,L.pop(),t)),r.type===`definition`&&(R=n===`enter`),(R||r.type===`definition`)&&I(e[t])}for(let t of e){let[e,n]=t;n.type===`definition`?R=e===`enter`:R||I(t)}return r[0].join(``)}return e.compileMarkdown=Ct,e.parseMarkdown=_t,e})({});
+  return markdown;
+}
+// END embedded Markdown
+})();
     </script>
   </body>
 </html>
