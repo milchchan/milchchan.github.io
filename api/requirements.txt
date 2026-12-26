@@ -3,8 +3,6 @@
 # Manually managing azure-functions-worker may cause unexpected issues
 
 pillow
-pyjwt
-cryptography
 certifi
 mysql-connector-python
 SQLAlchemy

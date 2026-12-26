@@ -6,11 +6,11 @@ import base64
 import binascii
 import hmac
 import re
-import jwt
 from datetime import datetime, time as dtime, timezone
 from urllib.parse import urlparse
 from urllib.request import urlopen, Request
 from shared.cache import CACHE_ERROR, get_cache, scan_cache
+from shared.weatherkit import create_weatherkit_token
 
 import azure.functions as func
 
@@ -306,28 +306,17 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             return tool_error('Invalid coordinates: latitude must be between -90 and 90 and longitude between -180 and 180.')
 
         try:
-            team_id = os.environ['WEATHERKIT_TEAM_ID']
-            services_id = os.environ['WEATHERKIT_SERVICES_ID']
-            private_key = os.environ['WEATHERKIT_PRIVATE_KEY'].replace('\\n', '\n')
-            key_id = os.environ['WEATHERKIT_KEY_ID']
-            now = time.time()
-            token = jwt.encode({
-                'iss': team_id,
-                'iat': int(now),
-                'exp': int(now + 1800),
-                'sub': services_id
-            }, private_key, algorithm='ES256', headers={
-                'alg': 'ES256',
-                'type':'JWT',
-                'kid': key_id,
-                'id': f'{team_id}.{services_id}'
-            })
+            token = create_weatherkit_token(time.time())
+
+            if token is None:
+                return tool_error('Weather data is temporarily unavailable.')
 
             with urlopen(Request(f'https://weatherkit.apple.com/api/v1/weather/en/{str(arguments["latitude"])}/{str(arguments["longitude"])}?dataSets=currentWeather', method='GET', headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {token}'})) as response:
                 data = response.read(1048577)
 
                 if len(data) > 1048576:
-                    raise ValueError('Weather data is too large')
+                    logging.error('Weather data is too large')
+                    return tool_error('Weather data is temporarily unavailable.')
 
                 weather = json.loads(data.decode('utf-8'))
 

@@ -2,11 +2,11 @@ import time
 import json
 import logging
 import os
-import jwt
 from uuid import uuid4
 from datetime import datetime, timezone
 from urllib.request import urlopen, Request
 from shared import encode_geohash
+from shared.weatherkit import create_weatherkit_token
 
 import azure.functions as func
 from azure.core.exceptions import AzureError
@@ -15,24 +15,14 @@ from azure.cosmos.cosmos_client import CosmosClient
 
 def main(req: func.HttpRequest) -> func.HttpResponse:
     try:
-        team_id = os.environ['WEATHERKIT_TEAM_ID']
-        services_id = os.environ['WEATHERKIT_SERVICES_ID']
-        private_key = os.environ['WEATHERKIT_PRIVATE_KEY'].replace('\\n', '\n')
-        key_id = os.environ['WEATHERKIT_KEY_ID']
-        now = time.time()
-        token = jwt.encode({
-            'iss': team_id,
-            'iat': int(now),
-            'exp': int(now + 1800),
-            'sub': services_id
-        }, private_key, algorithm='ES256', headers={
-            'alg': 'ES256',
-            'type':'JWT',
-            'kid': key_id,
-            'id': f'{team_id}.{services_id}'
-        })
         latitude = float(req.route_params.get('latitude'))
         longitude = float(req.route_params.get('longitude'))
+        now = time.time()
+        token = create_weatherkit_token(now)
+
+        if token is None:
+            return func.HttpResponse(status_code=500, mimetype='', charset='')
+
         request = Request(f'https://weatherkit.apple.com/api/v1/weather/en/{req.route_params.get("latitude")}/{req.route_params.get("longitude")}?dataSets=currentWeather', method='GET', headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {token}'})
         
         with urlopen(request) as response:

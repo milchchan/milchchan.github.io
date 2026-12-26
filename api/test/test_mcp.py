@@ -39,10 +39,8 @@ def load_mcp_module():
     azure_functions.HttpResponse = FakeHttpResponse
     azure_module.functions = azure_functions
 
-    jwt_module = types.ModuleType('jwt')
-    jwt_module.encode = lambda *args, **kwargs: 'token'
-
     shared_module = types.ModuleType('shared')
+    shared_module.__path__ = [str(pathlib.Path(__file__).resolve().parents[1] / 'shared')]
     shared_cache = types.ModuleType('shared.cache')
     shared_cache.CACHE_ERROR = object()
     shared_cache.get_cache = lambda name, *, required=False: None
@@ -58,7 +56,8 @@ def load_mcp_module():
     with mock.patch.dict(sys.modules, {
         'azure': azure_module,
         'azure.functions': azure_functions,
-        'jwt': jwt_module,
+        'jwt': None,
+        'cryptography': None,
         'shared': shared_module,
         'shared.cache': shared_cache,
     }):
@@ -79,7 +78,7 @@ class TestMcp(unittest.TestCase):
         cls.mcp = load_mcp_module()
 
     def test_loader_preserves_imported_modules(self):
-        names = ('azure', 'azure.functions', 'jwt', 'shared', 'shared.cache')
+        names = ('azure', 'azure.functions', 'jwt', 'cryptography', 'shared', 'shared.cache', 'shared.weatherkit')
         modules = {name: sys.modules.get(name) for name in names}
 
         load_mcp_module()
@@ -415,6 +414,26 @@ class TestMcp(unittest.TestCase):
         self.assertEqual(result['resultType'], 'complete')
         self.assertTrue(result['isError'])
 
+    def test_weather_signing_failure_does_not_affect_other_tools(self):
+        with mock.patch.object(self.mcp, 'create_weatherkit_token', return_value=None), \
+                mock.patch.object(self.mcp, 'urlopen') as urlopen:
+            response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
+            self.assertEqual(response.status_code, 200)
+            result = json.loads(response.get_body())['result']
+            self.assertTrue(result['isError'])
+            self.assertEqual(result['content'][0]['text'], 'Weather data is temporarily unavailable.')
+            urlopen.assert_not_called()
+            self.assertFalse(json.loads(self._call('tools/call', {'name': 'now'}).get_body())['result']['isError'])
+
+    def test_oversized_weather_response_returns_tool_error(self):
+        with mock.patch.object(self.mcp, 'create_weatherkit_token', return_value='token'), \
+                mock.patch.object(self.mcp, 'urlopen') as urlopen, self.assertLogs(level='ERROR'):
+            urlopen.return_value.__enter__.return_value.read.return_value = b'{}' + b' ' * 1048575
+            response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(json.loads(response.get_body())['result']['isError'])
+
     def test_news_failure_returns_tool_error(self):
         with mock.patch.object(self.mcp, 'scan_cache', side_effect=RuntimeError('failed')):
             with self.assertLogs(level='ERROR'):
@@ -471,14 +490,11 @@ class TestMcp(unittest.TestCase):
             'params': {'name': 'weather', 'arguments': {'latitude': 35.0, 'longitude': 139.0}},
         }).encode('utf-8'))
 
-        with mock.patch.dict(os.environ, {
-            'WEATHERKIT_TEAM_ID': 'test',
-            'WEATHERKIT_SERVICES_ID': 'test',
-            'WEATHERKIT_PRIVATE_KEY': 'test',
-            'WEATHERKIT_KEY_ID': 'test',
-        }), mock.patch.object(self.mcp, 'urlopen', return_value=weather_response):
+        with mock.patch.object(self.mcp, 'create_weatherkit_token', return_value='token'), \
+                mock.patch.object(self.mcp, 'urlopen', return_value=weather_response) as urlopen:
             response = self.mcp.main(request)
 
+        self.assertEqual(urlopen.call_args.args[0].get_header('Authorization'), 'Bearer token')
         self.assertEqual(response.status_code, 200)
         result = json.loads(response.get_body())['result']
         self.assertFalse(result['isError'])
