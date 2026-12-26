@@ -1,7 +1,6 @@
 import base64
 import hashlib
 import json
-import logging
 import os
 import select
 import subprocess
@@ -28,12 +27,10 @@ def _openssl(args, data, *, timeout=5, pass_fds=()):
             ['/usr/bin/openssl', *args], input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             pass_fds=pass_fds, timeout=timeout, env={},
         )
-    except (OSError, subprocess.SubprocessError) as e:
-        logging.error('WeatherKit OpenSSL %s failed (%s)', args[0], type(e).__name__)
+    except (OSError, subprocess.SubprocessError):
         return None
 
     if result.returncode != 0 or not result.stdout:
-        logging.error('WeatherKit OpenSSL %s failed (exit %s)', args[0], result.returncode)
         return None
 
     return result.stdout
@@ -91,7 +88,6 @@ def _read_p256_compression(key, *, timeout):
     if len(public_key) == 59 and public_key.startswith(_COMPRESSED_PREFIXES):
         return True
 
-    logging.error('Expected a WeatherKit P-256 private key')
     return None
 
 
@@ -109,25 +105,19 @@ def _is_compressed_p256(key):
     deadline = monotonic() + _VALIDATION_TIMEOUT
 
     if not _validation_lock.acquire(timeout=_VALIDATION_TIMEOUT):
-        logging.error('WeatherKit key validation lock timed out')
         return None
 
     try:
         remaining = deadline - monotonic()
 
         if remaining <= 0:
-            logging.error('WeatherKit key validation timed out')
             return None
 
         # Another request may have validated this key while we waited.
         if _validated_key is None or _validated_key[0] != fingerprint:
             compressed = _read_p256_compression(key, timeout=remaining)
 
-            if compressed is None:
-                return None
-
-            if monotonic() >= deadline:
-                logging.error('WeatherKit key validation timed out')
+            if compressed is None or monotonic() >= deadline:
                 return None
 
             _validated_key = (fingerprint, compressed)
@@ -147,12 +137,8 @@ def _sign_es256(message, key):
         # LibreSSL can read a compressed point but needs it expanded for signing.
         key = _openssl(['ec', '-passin', 'pass:', '-conv_form', 'uncompressed'], key)
 
-        if key is None:
-            return None
-
     # The signing key must fit in the pipe before the reader starts.
     if not key or len(key) > select.PIPE_BUF:
-        logging.error('Invalid WeatherKit key size')
         return None
 
     # Pass the key separately from stdin without putting it in argv, env or a file.
@@ -167,15 +153,7 @@ def _sign_es256(message, key):
             message, pass_fds=(reader.fileno(),),
         )
 
-    if signature is None:
-        return None
-
-    raw = _raw_signature(signature)
-
-    if raw is None:
-        logging.error('Invalid WeatherKit ES256 signature')
-
-    return raw
+    return _raw_signature(signature)
 
 
 def create_weatherkit_token(now):
@@ -200,6 +178,5 @@ def create_weatherkit_token(now):
             return None
 
         return (message + b'.' + _base64url(signature)).decode('ascii')
-    except (OSError, TypeError, ValueError, OverflowError) as e:
-        logging.error('WeatherKit signing failed (%s)', type(e).__name__)
+    except (OSError, TypeError, ValueError, OverflowError):
         return None

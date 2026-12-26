@@ -140,7 +140,7 @@ class TestWeatherKit(unittest.TestCase):
     def test_lock_timeout_skips_validation_and_release(self):
         with mock.patch.object(weatherkit, '_validation_lock') as lock, mock.patch.object(subprocess, 'run') as run:
             lock.acquire.return_value = False
-            with self.assertLogs(level='ERROR'):
+            with self.assertNoLogs(level='DEBUG'):
                 self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
         lock.acquire.assert_called_once_with(timeout=5)
         lock.release.assert_not_called()
@@ -172,7 +172,7 @@ class TestWeatherKit(unittest.TestCase):
                 return True
 
             lock.acquire.side_effect = acquire
-            with self.assertLogs(level='ERROR'):
+            with self.assertNoLogs(level='DEBUG'):
                 self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
 
         lock.release.assert_called_once_with()
@@ -190,7 +190,7 @@ class TestWeatherKit(unittest.TestCase):
                 return False
 
             with mock.patch.object(weatherkit, '_read_p256_compression', side_effect=late_result):
-                with self.assertLogs(level='ERROR'):
+                with self.assertNoLogs(level='DEBUG'):
                     self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
 
         self.assertIs(weatherkit._validated_key, previous)
@@ -199,7 +199,7 @@ class TestWeatherKit(unittest.TestCase):
 
     def test_validation_timeout_releases_lock_and_allows_retry(self):
         with mock.patch.object(subprocess, 'run', side_effect=subprocess.TimeoutExpired('openssl', 5)):
-            with self.assertLogs(level='ERROR'):
+            with self.assertNoLogs(level='DEBUG'):
                 self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
         self.assertFalse(weatherkit._validation_lock.locked())
         self.assertIsNone(weatherkit._validated_key)
@@ -230,11 +230,10 @@ class TestWeatherKit(unittest.TestCase):
 
     def test_invalid_key_is_not_disclosed(self):
         os.environ['WEATHERKIT_PRIVATE_KEY'] = 'invalid-private-key'
-        with mock.patch.object(weather, 'urlopen') as urlopen, self.assertLogs(level='ERROR') as logs:
+        with mock.patch.object(weather, 'urlopen') as urlopen, self.assertNoLogs(level='DEBUG'):
             response = weather.main(self.request)
         self.assertEqual(response.status_code, 500)
         self.assertEqual(response.get_body(), b'')
-        self.assertNotIn('invalid-private-key', str(logs.output))
         urlopen.assert_not_called()
 
     def test_missing_settings_stop_before_signing_or_sending(self):
@@ -261,17 +260,16 @@ class TestWeatherKit(unittest.TestCase):
                 return run(args, **kwargs)
 
             with self.subTest(stage=stage), mock.patch.object(weatherkit, '_validated_key', None), \
-                    mock.patch.object(subprocess, 'run', side_effect=fail_command) as commands, self.assertLogs(level='ERROR') as logs:
+                    mock.patch.object(subprocess, 'run', side_effect=fail_command) as commands, self.assertNoLogs(level='DEBUG'):
                 self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
                 self.assertEqual(commands.call_args.args[0][1], stage)
-                self.assertNotIn('sensitive', str(logs.output))
                 self.assertFalse(weatherkit._validation_lock.locked())
                 if stage == 'pkey':
                     self.assertIsNone(weatherkit._validated_key)
 
     def test_invalid_signature_stops_before_sending(self):
         with mock.patch.object(weatherkit, '_raw_signature', return_value=None), \
-                mock.patch.object(weather, 'urlopen') as urlopen, self.assertLogs(level='ERROR'):
+                mock.patch.object(weather, 'urlopen') as urlopen, self.assertNoLogs(level='DEBUG'):
             response = weather.main(self.request)
         self.assertEqual(response.status_code, 500)
         self.assertEqual(response.get_body(), b'')
@@ -284,14 +282,13 @@ class TestWeatherKit(unittest.TestCase):
         for kind, other_key in {'original': key, **compressed_keys(key)}.items():
             with self.subTest(kind=kind):
                 os.environ['WEATHERKIT_PRIVATE_KEY'] = other_key
-                with self.assertLogs(level='ERROR'):
+                with self.assertNoLogs(level='DEBUG'):
                     self.assertIsNone(weatherkit.create_weatherkit_token(1700000000))
                 self.assertIs(weatherkit._validated_key, previous)
 
-    def test_missing_openssl_is_reported_only_in_logs(self):
-        with mock.patch.object(subprocess, 'run', side_effect=FileNotFoundError), self.assertLogs(level='ERROR') as logs:
+    def test_missing_openssl_returns_500_without_logging(self):
+        with mock.patch.object(subprocess, 'run', side_effect=FileNotFoundError), self.assertNoLogs(level='DEBUG'):
             response = weather.main(self.request)
-        self.assertIn('FileNotFoundError', str(logs.output))
         self.assertEqual(response.status_code, 500)
         self.assertEqual(response.get_body(), b'')
         self.assertIsNone(weatherkit._validated_key)
@@ -299,7 +296,7 @@ class TestWeatherKit(unittest.TestCase):
 
     def test_invalid_coordinates_do_not_invoke_openssl(self):
         self.request.route_params['latitude'] = 'invalid'
-        with mock.patch.object(subprocess, 'run') as run, self.assertLogs(level='ERROR'):
+        with mock.patch.object(subprocess, 'run') as run, self.assertNoLogs(level='DEBUG'):
             response = weather.main(self.request)
         self.assertEqual(response.status_code, 400)
         run.assert_not_called()

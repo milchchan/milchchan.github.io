@@ -1,6 +1,5 @@
 import time
 import json
-import logging
 import os
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -36,8 +35,6 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
             return func.HttpResponse(data, status_code=200, mimetype='application/json', charset='utf-8')
 
     except Exception as e:
-        logging.error(f'{e}')
-
         if isinstance(e, AzureError) or isinstance(e, KeyError) and e.args == ('AZURE_COSMOS_DB_CONNECTION_STRING',):
             return func.HttpResponse(status_code=500, mimetype='', charset='')
 

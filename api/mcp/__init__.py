@@ -315,7 +315,6 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
                 data = response.read(1048577)
 
                 if len(data) > 1048576:
-                    logging.error('Weather data is too large')
                     return tool_error('Weather data is temporarily unavailable.')
 
                 weather = json.loads(data.decode('utf-8'))
@@ -327,7 +326,5 @@ def main(req: func.HttpRequest) -> func.HttpResponse:
 
                 return func.HttpResponse(json.dumps({'jsonrpc': '2.0', 'id': identifier, 'result': result}, ensure_ascii=False), status_code=200, headers=RESPONSE_HEADERS, mimetype='application/json', charset='utf-8')
 
-        except Exception as e:
-            logging.error(f'{e}')
-
+        except Exception:
             return tool_error('Weather data is temporarily unavailable.')

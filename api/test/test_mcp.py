@@ -417,7 +417,8 @@ class TestMcp(unittest.TestCase):
     def test_weather_signing_failure_does_not_affect_other_tools(self):
         with mock.patch.object(self.mcp, 'create_weatherkit_token', return_value=None), \
                 mock.patch.object(self.mcp, 'urlopen') as urlopen:
-            response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
+            with self.assertNoLogs(level='DEBUG'):
+                response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
             self.assertEqual(response.status_code, 200)
             result = json.loads(response.get_body())['result']
             self.assertTrue(result['isError'])
@@ -425,14 +426,19 @@ class TestMcp(unittest.TestCase):
             urlopen.assert_not_called()
             self.assertFalse(json.loads(self._call('tools/call', {'name': 'now'}).get_body())['result']['isError'])
 
-    def test_oversized_weather_response_returns_tool_error(self):
-        with mock.patch.object(self.mcp, 'create_weatherkit_token', return_value='token'), \
-                mock.patch.object(self.mcp, 'urlopen') as urlopen, self.assertLogs(level='ERROR'):
-            urlopen.return_value.__enter__.return_value.read.return_value = b'{}' + b' ' * 1048575
-            response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
+    def test_weather_fetch_failures_return_tool_error_without_logging(self):
+        for case, error in (('oversized response', None), ('upstream failure', OSError('failed'))):
+            with self.subTest(case=case), mock.patch.object(self.mcp, 'create_weatherkit_token', return_value='token'), \
+                    mock.patch.object(self.mcp, 'urlopen', side_effect=error) as urlopen, self.assertNoLogs(level='DEBUG'):
+                if error is None:
+                    urlopen.return_value.__enter__.return_value.read.return_value = b'{}' + b' ' * 1048575
+                response = self._call('tools/call', {'name': 'weather', 'arguments': {'latitude': 35.68, 'longitude': 139.77}})
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(json.loads(response.get_body())['result']['isError'])
+                urlopen.assert_called_once()
+                self.assertEqual(response.status_code, 200)
+                result = json.loads(response.get_body())['result']
+                self.assertTrue(result['isError'])
+                self.assertEqual(result['content'][0]['text'], 'Weather data is temporarily unavailable.')
 
     def test_news_failure_returns_tool_error(self):
         with mock.patch.object(self.mcp, 'scan_cache', side_effect=RuntimeError('failed')):
